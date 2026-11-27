@@ -1,0 +1,10 @@
+timestamp, gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+2026/11/25 13:54:50.299, GPU-19107a4e-db51-8e78-c17e-daba42d57d4c, 1654858, /usr/bin/python3, 61340
+2026/11/25 13:54:55.300, GPU-19107a4e-db51-8e78-c17e-daba42d57d4c, 1656684, /usr/bin/python3, 61340
+2026/11/25 13:55:00.300, GPU-19107a4e-db51-8e78-c17e-daba42d57d4c, 1656759, /usr/bin/python3, 61340
+2026/11/25 13:55:05.301, GPU-19107a4e-db51-8e78-c17e-daba42d57d4c, 1657119, /usr/bin/python3, 61340
+2026/11/25 13:55:25.304, GPU-19107a4e-db51-8e78-c17e-daba42d57d4c, 1659076, /usr/bin/python3, 61340
+2026/11/25 13:55:30.305, GPU-19107a4e-db51-8e78-c17e-daba42d57d4c, 1660968, /usr/bin/python3, 61340
+2026/11/25 13:56:35.387, GPU-19107a4e-db51-8e78-c17e-daba42d57d4c, 1666671, /usr/bin/python3, 61340
+2026/11/25 13:56:40.388, GPU-19107a4e-db51-8e78-c17e-daba42d57d4c, 1666843, /usr/bin/python3, 61340
+2026/11/25 13:57:25.393, GPU-19107a4e-db51-8e78-c17e-daba42d57d4c, 1669584, /usr/bin/python3, 528

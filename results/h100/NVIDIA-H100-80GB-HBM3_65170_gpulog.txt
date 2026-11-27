@@ -1,0 +1,212 @@
+GPU monitor summary: <repo>/results/NVIDIA-H100-80GB-HBM3_65170_gpulog.csv
+  samples      1824 total, 128 under load (utilization > 50%), 2026/11/23 00:40:02.821 .. 2026/11/23 01:08:22.387
+  SM clock     min   1395.0  median   1980.0  max   1980.0 MHz (max 1980)
+  power        min    122.1  median    267.1  max    689.8 W (limit 700.00)
+  temperature  min     32.0  median     39.0  max     55.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 35
+    0x0000000000000000: 93
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    2287536 /usr/bin/python3: 1
+    2249145 /usr/bin/python3: 1
+    2267537 /usr/bin/python3: 1
+    2274992 /usr/bin/python3: 2
+    2272974 /usr/bin/python3: 4
+    2349851 /usr/bin/python3: 1
+    2264537 /usr/bin/python3: 1
+    2252845 /usr/bin/python3: 1
+    2233564 /usr/bin/python3: 1
+    2376293 /usr/bin/python3: 2
+    2343884 /usr/bin/python3: 1
+    2272683 /usr/bin/python3: 1
+    2293899 /usr/bin/python3: 1
+    2252364 /usr/bin/python3: 1
+    2330745 [No data]: 1
+    2290695 /usr/bin/python3: 1
+    2264376 /usr/bin/python3: 1
+    2293980 /usr/bin/python3: 1
+    2245114 [No data]: 1
+    2296649 /usr/bin/python3: 1
+    2277919 /usr/bin/python3: 1
+    2252075 /usr/bin/python3: 1
+    2241889 /usr/bin/python3: 1
+    2227549 /usr/bin/python3: 1
+    2293519 /usr/bin/python3: 1
+    2364227 /usr/bin/python3: 1
+    2314144 /usr/bin/python3: 1
+    2236035 /usr/bin/python3: 1
+    2361227 /usr/bin/python3: 1
+    2301924 /usr/bin/python3: 1
+    2261242 /usr/bin/python3: 1
+    2236545 /usr/bin/python3: 1
+    2343607 /usr/bin/python3: 1
+    2304195 /usr/bin/python3: 1
+    2291613 /usr/bin/python3: 1
+    2229693 /usr/bin/python3: 1
+    2358293 /usr/bin/python3: 1
+    2333931 /usr/bin/python3: 1
+    2262137 /usr/bin/python3: 1
+    2245842 /usr/bin/python3: 1
+    2227221 /usr/bin/python3: 1
+    2236458 /usr/bin/python3: 1
+    2233414 [No data]: 1
+    2341294 /usr/bin/python3: 1
+    2258196 [No data]: 1
+    2286896 [No data]: 1
+    2311885 /usr/bin/python3: 2
+    2277620 /usr/bin/python3: 1
+    2257850 /usr/bin/python3: 1
+    2340560 /usr/bin/python3: 1
+    2321904 /usr/bin/python3: 1
+    2281125 /usr/bin/python3: 1
+    2264617 /usr/bin/python3: 1
+    2239179 /usr/bin/python3: 1
+    2258031 /usr/bin/python3: 1
+    2254883 /usr/bin/python3: 1
+    2269990 /usr/bin/python3: 1
+    2224997 /usr/bin/python3: 1
+    2340120 /usr/bin/python3: 1
+    2356316 /usr/bin/python3: 1
+    2230163 /usr/bin/python3: 1
+    2371157 /usr/bin/python3: 2
+    2336980 /usr/bin/python3: 1
+    2349652 /usr/bin/python3: 1
+    2327621 /usr/bin/python3: 1
+    2327408 /usr/bin/python3: 1
+    2363934 /usr/bin/python3: 1
+    2296750 /usr/bin/python3: 1
+    2366529 /usr/bin/python3: 1
+    2248982 /usr/bin/python3: 1
+    2239565 /usr/bin/python3: 1
+    2258524 /usr/bin/python3: 1
+    2294286 /usr/bin/python3: 1
+    2251982 /usr/bin/python3: 1
+    2334326 /usr/bin/python3: 1
+    2284044 /usr/bin/python3: 1
+    2267119 /usr/bin/python3: 2
+    2328037 /usr/bin/python3: 1
+    2355243 /usr/bin/python3: 1
+    2341149 /usr/bin/python3: 1
+    2349301 /usr/bin/python3: 1
+    2306840 /usr/bin/python3: 2
+    2299506 /usr/bin/python3: 1
+    2288199 /usr/bin/python3: 1
+    2309722 /usr/bin/python3: 1
+    2281265 /usr/bin/python3: 1
+    2242691 /usr/bin/python3: 1
+    2338159 /usr/bin/python3: 1
+    2319429 /usr/bin/python3: 1
+    2314659 /usr/bin/python3: 1
+    2277702 /usr/bin/python3: 1
+    2233784 /usr/bin/python3: 1
+    2227406 /usr/bin/python3: 1
+    2334559 /usr/bin/python3: 1
+    2355988 /usr/bin/python3: 1
+    2347180 /usr/bin/python3: 2
+    2236796 /usr/bin/python3: 1
+    2360973 /usr/bin/python3: 1
+    2359134 /usr/bin/python3: 1
+    2344535 [No data]: 1
+    2265126 /usr/bin/python3: 2
+    2248831 /usr/bin/python3: 1
+    2284857 /usr/bin/python3: 1
+    2294061 /usr/bin/python3: 1
+    2287985 /usr/bin/python3: 1
+    2238882 /usr/bin/python3: 1
+    2322326 /usr/bin/python3: 3
+    2306666 /usr/bin/python3: 1
+    2267214 /usr/bin/python3: 1
+    2233086 /usr/bin/python3: 1
+    2361507 /usr/bin/python3: 1
+    2325394 /usr/bin/python3: 1
+    2309319 /usr/bin/python3: 1
+    2281530 [No data]: 1
+    2371974 /usr/bin/python3: 1
+    2349575 /usr/bin/python3: 1
+    2262359 /usr/bin/python3: 1
+    2284399 [No data]: 1
+    2246101 /usr/bin/python3: 1
+    2242837 /usr/bin/python3: 1
+    2239488 /usr/bin/python3: 1
+    2363725 /usr/bin/python3: 1
+    2319844 /usr/bin/python3: 1
+    2255491 /usr/bin/python3: 1
+    2226758 /usr/bin/python3: 1
+    2317430 /usr/bin/python3: 1
+    2285007 /usr/bin/python3: 1
+    2267732 /usr/bin/python3: 1
+    2349226 /usr/bin/python3: 1
+    2355703 /usr/bin/python3: 1
+    2232696 /usr/bin/python3: 1
+    2220646 python3: 1
+    2226506 /usr/bin/python3: 1
+    2355428 /usr/bin/python3: 1
+    2255346 /usr/bin/python3: 1
+    2333789 /usr/bin/python3: 1
+    2269663 /usr/bin/python3: 1
+    2258705 /usr/bin/python3: 1
+    2252216 /usr/bin/python3: 1
+    2236292 /usr/bin/python3: 1
+    2351958 /usr/bin/python3: 1
+    2316815 /usr/bin/python3: 2
+    2220875 [No data]: 1
+    2296960 /usr/bin/python3: 1
+    2346969 /usr/bin/python3: 1
+    2278067 [No data]: 1
+    2270416 /usr/bin/python3: 1
+    2378584 /usr/bin/python3: 1
+    2242191 /usr/bin/python3: 1
+    2230763 /usr/bin/python3: 1
+    2355909 /usr/bin/python3: 1
+    2270197 /usr/bin/python3: 2
+    2322142 /usr/bin/python3: 1
+    2255125 /usr/bin/python3: 1
+    2280630 [No data]: 1
+    2246367 [No data]: 1
+    2224356 /usr/bin/python3: 1
+    2379157 /usr/bin/python3: 1
+    2302143 /usr/bin/python3: 1
+    2267457 /usr/bin/python3: 1
+    2346773 /usr/bin/python3: 1
+    2261385 /usr/bin/python3: 1
+    2314952 /usr/bin/python3: 1
+    2227688 /usr/bin/python3: 1
+    2374098 /usr/bin/python3: 2
+    2261063 /usr/bin/python3: 1
+    2346558 /usr/bin/python3: 1
+    2233162 /usr/bin/python3: 1
+    2344204 /usr/bin/python3: 1
+    2331016 [No data]: 1
+    2330599 /usr/bin/python3: 1
+    2367345 /usr/bin/python3: 1
+    2334734 /usr/bin/python3: 1
+    2301553 /usr/bin/python3: 1
+    2296524 /usr/bin/python3: 1
+    2229836 /usr/bin/python3: 1
+    2264263 /usr/bin/python3: 1
+    2353249 /usr/bin/python3: 1
+    2291465 /usr/bin/python3: 1
+    2255643 /usr/bin/python3: 1
+    2343424 /usr/bin/python3: 1
+    2324989 /usr/bin/python3: 2
+    2319969 /usr/bin/python3: 1
+    2278495 /usr/bin/python3: 1
+    2369111 /usr/bin/python3: 1
+    2275745 /usr/bin/python3: 2
+    2283763 /usr/bin/python3: 1
+    2230420 /usr/bin/python3: 1
+    2381111 /usr/bin/python3: 1
+    2322763 /usr/bin/python3: 2
+    2334930 /usr/bin/python3: 1
+    2324793 /usr/bin/python3: 1
+    2244555 /usr/bin/python3: 1
+    2298940 /usr/bin/python3: 1
+    2239343 /usr/bin/python3: 1
+    2261659 /usr/bin/python3: 1
+    2358869 /usr/bin/python3: 1
+    2349500 /usr/bin/python3: 1
+    2275334 /usr/bin/python3: 2
+    2272369 /usr/bin/python3: 1
+    2236376 /usr/bin/python3: 1

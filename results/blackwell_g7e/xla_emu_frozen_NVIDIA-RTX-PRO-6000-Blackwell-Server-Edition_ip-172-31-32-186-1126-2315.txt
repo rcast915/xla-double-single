@@ -1,0 +1,57 @@
+GPU      : NVIDIA RTX PRO 6000 Blackwell Server Edition
+Date     : 2026-11-26T23:15:27+00:00
+Host     : ip-172-31-32-186
+Commit   : pasc27-freeze2-6-g9678494c2124
+Driver   : 595.91.07
+CUDA     : 13.0 (toolkit in container)
+Python   : 3.12.3
+JAX      : jax 0.12.1, jaxlib 0.12.1
+NumPy    : 2.5.5
+cuBLAS   : 13.10.1.6 (pip wheel used by JAX)
+cuDNN    : 9.28.1.4
+Image    : docker://rcast915/ds-experiment@sha256:c15f74db18d915b4a1f0506269ecfa6bd1ce7c209d7c0fc20f0e9aad158ac7b1, pulled 2026-11-26, sif sha256 53833bf01f15e1fa...
+
+PJRT plugin: /usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/xla_cuda_plugin.so (stock XLA, no DS pass)
+cuBLAS: /usr/local/cuda/lib64/libcublas.so.13.1.0.3
+
+Versions : jax 0.12.1, jaxlib 0.12.1, jax-cuda13-plugin 0.12.1, nvidia-cublas 13.10.1.6
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Devices  : [CudaDevice(id=0)]
+
+n = 2048
+  triton           9.882 ms  err vs NumPy 1.57e-15  GEMM path: triton []
+  cublas          11.194 ms  err vs NumPy 1.13e-15  GEMM path: cublas ['__cublas$lt$matmul']
+  cublas+emu       9.853 ms  err vs NumPy 9.39e-16  GEMM path: cublas ['__cublas$lt$matmul']
+  +eager           9.865 ms  err vs NumPy 9.39e-16  GEMM path: cublas ['__cublas$lt$matmul']
+  legacy          11.201 ms  err vs NumPy 1.13e-15  GEMM path: cublas ['__cublas$lt$matmul']
+  legacy+emu       9.864 ms  err vs NumPy 9.39e-16  GEMM path: cublas ['__cublas$lt$matmul']
+  legacy+eager     9.846 ms  err vs NumPy 9.39e-16  GEMM path: cublas ['__cublas$lt$matmul']
+  cublas+emu   vs cublas: 1.14x faster, output differs -> emulation NOT taken
+  +eager       vs cublas: 1.13x faster, output differs -> emulation NOT taken
+  legacy+emu   vs legacy: 1.14x faster, output differs -> emulation NOT taken
+  legacy+eager vs legacy: 1.14x faster, output differs -> emulation NOT taken
+
+n = 4096
+  triton          78.483 ms  err vs NumPy 2.21e-15  GEMM path: triton []
+  cublas          89.023 ms  err vs NumPy 2.21e-15  GEMM path: cublas ['__cublas$lt$matmul']  [bitwise identical to triton]
+  cublas+emu      78.194 ms  err vs NumPy 9.63e-16  GEMM path: cublas ['__cublas$lt$matmul']
+  +eager          78.179 ms  err vs NumPy 9.63e-16  GEMM path: cublas ['__cublas$lt$matmul']
+  legacy          88.450 ms  err vs NumPy 2.21e-15  GEMM path: cublas ['__cublas$lt$matmul']  [bitwise identical to triton]
+  legacy+emu      78.165 ms  err vs NumPy 9.63e-16  GEMM path: cublas ['__cublas$lt$matmul']
+  legacy+eager    78.176 ms  err vs NumPy 9.63e-16  GEMM path: cublas ['__cublas$lt$matmul']
+  cublas+emu   vs cublas: 1.14x faster, output differs -> emulation NOT taken
+  +eager       vs cublas: 1.14x faster, output differs -> emulation NOT taken
+  legacy+emu   vs legacy: 1.13x faster, output differs -> emulation NOT taken
+  legacy+eager vs legacy: 1.13x faster, output differs -> emulation NOT taken
+
+VERDICT: NO-GO -- emulation not taken from JAX in any configuration

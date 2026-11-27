@@ -1,0 +1,57 @@
+GPU monitor summary: <repo>/results/NVIDIA-H100-80GB-HBM3_67297_gpulog.csv
+  samples      356 total, 41 under load (utilization > 50%), 2026/11/26 21:04:38.484 .. 2026/11/26 21:09:34.740
+  SM clock     min   1770.0  median   1980.0  max   1980.0 MHz (max 1980)
+  power        min    125.2  median    303.6  max    518.6 W (limit 700.00)
+  temperature  min     33.0  median     43.0  max     55.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 8
+    0x0000000000000000: 33
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    1884032 /usr/bin/python3: 1
+    1898743 /usr/bin/python3: 1
+    1899721 /usr/bin/python3: 1
+    1889772 /usr/bin/python3: 1
+    1896029 /usr/bin/python3: 1
+    1895450 /usr/bin/python3: 1
+    1874448 /usr/bin/python3: 1
+    1877510 /usr/bin/python3: 1
+    1892427 /usr/bin/python3: 1
+    1881558 /usr/bin/python3: 1
+    1895629 /usr/bin/python3: 1
+    1886712 /usr/bin/python3: 1
+    1895873 /usr/bin/python3: 1
+    1899543 /usr/bin/python3: 1
+    1892978 /usr/bin/python3: 1
+    1875087 /usr/bin/python3: 1
+    1890277 /usr/bin/python3: 1
+    1878535 /usr/bin/python3: 1
+    1892757 /usr/bin/python3: 1
+    1899293 /usr/bin/python3: 1
+    1875256 /usr/bin/python3: 1
+    1890099 /usr/bin/python3: 1
+    1886798 /usr/bin/python3: 1
+    1884708 /usr/bin/python3: 2
+    1872314 /usr/bin/python3: 1
+    1871497 /usr/bin/python3: 1
+    1871759 /usr/bin/python3: 1
+    1887109 /usr/bin/python3: 4
+    1883769 /usr/bin/python3: 1
+    1884617 /usr/bin/python3: 1
+    1889585 /usr/bin/python3: 1
+    1892354 /usr/bin/python3: 1
+    1871257 /usr/bin/python3: 1
+    1901218 /usr/bin/python3: 1
+    1880730 /usr/bin/python3: 1
+    1877236 /usr/bin/python3: 1
+    1893488 /usr/bin/python3: 1
+    1878282 /usr/bin/python3: 1
+    1874789 /usr/bin/python3: 1
+    1889446 /usr/bin/python3: 1
+    1889372 /usr/bin/python3: 1
+    1899104 /usr/bin/python3: 1
+    1872088 /usr/bin/python3: 1
+    1881709 /usr/bin/python3: 1
+    1878121 /usr/bin/python3: 1
+    1901948 /usr/bin/python3: 1

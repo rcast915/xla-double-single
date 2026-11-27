@@ -1,0 +1,81 @@
+GPU monitor summary: /home/ubuntu/ds-experiment/results/NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315_gpulog.csv
+  samples      970 total, 553 under load (utilization > 50%), 2026/11/26 23:15:29.810 .. 2026/11/26 23:31:36.709
+  SM clock     min   2332.0  median   2362.0  max   2422.0 MHz (max 2430)
+  power        min     89.9  median    207.8  max    553.1 W (limit 600.00)
+  temperature  min     28.0  median     37.0  max     55.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 4
+    0x0000000000000000: 549
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    81326 /usr/bin/python3: 4
+    80404 /usr/bin/python3: 5
+    80270 /usr/bin/python3: 11
+    75801 /usr/bin/python3: 1
+    77389 /usr/bin/python3: 2
+    75677 /usr/bin/python3: 1
+    78716 /usr/bin/python3: 1
+    80606 /usr/bin/python3: 4
+    77519 /usr/bin/python3: 2
+    77181 /usr/bin/python3: 1
+    77649 /usr/bin/python3: 2
+    75244 python3: 15
+    83063 /usr/bin/python3: 1
+    76723 /usr/bin/python3: 2
+    76853 /usr/bin/python3: 2
+    76983 /usr/bin/python3: 2
+    76112 /usr/bin/python3: 1
+    81392 /usr/bin/python3: 4
+    81000 /usr/bin/python3: 5
+    81130 /usr/bin/python3: 4
+    81260 /usr/bin/python3: 4
+    80674 /usr/bin/python3: 4
+    75367 /usr/bin/python3: 1
+    76050 /usr/bin/python3: 1
+    81522 /usr/bin/python3: 4
+    80804 /usr/bin/python3: 4
+    75305 /usr/bin/python3: 2
+    77979 /usr/bin/python3: 1
+    75491 /usr/bin/python3: 1
+    77847 /usr/bin/python3: 2
+    77048 /usr/bin/python3: 1
+    77181 [No data]: 1
+    75988 /usr/bin/python3: 1
+    77248 /usr/bin/python3: 2
+    77116 /usr/bin/python3: 1
+    82192 /usr/bin/python3: 1
+    76454 /usr/bin/python3: 3
+    79654 /usr/bin/python3: 1
+    80335 /usr/bin/python3: 5
+    81065 /usr/bin/python3: 4
+    76788 /usr/bin/python3: 2
+    83733 /usr/bin/python3: 1
+    76276 python3: 1
+    76918 /usr/bin/python3: 2
+    82728 /usr/bin/python3: 1
+    81195 /usr/bin/python3: 4
+    81457 /usr/bin/python3: 4
+    80739 /usr/bin/python3: 4
+    80869 /usr/bin/python3: 4
+    81457 [No data]: 1
+    80473 /usr/bin/python3: 2
+    78917 /usr/bin/python3: 1
+    83398 /usr/bin/python3: 1
+    81857 /usr/bin/python3: 1
+    80541 /usr/bin/python3: 5
+    80935 /usr/bin/python3: 4
+    81591 /usr/bin/python3: 4
+    77454 /usr/bin/python3: 2
+    77584 /usr/bin/python3: 2
+    80190 /usr/bin/python3: 9
+    77714 /usr/bin/python3: 2
+    78180 /usr/bin/python3: 1
+    76519 /usr/bin/python3: 1
+    77782 /usr/bin/python3: 2
+    76587 /usr/bin/python3: 1
+    75739 /usr/bin/python3: 5
+    79453 /usr/bin/python3: 1
+    82527 /usr/bin/python3: 1
+    82393 /usr/bin/python3: 1
+    76368 /usr/bin/python3: 4

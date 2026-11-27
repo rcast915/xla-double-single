@@ -1,0 +1,11 @@
+--- a/pjrt_plugin/ds_pjrt_plugin.cpp	2026-11-26 18:51:59.031174316 -0700
++++ b/pjrt_plugin/ds_pjrt_plugin.cpp	2026-11-26 18:51:59.035174335 -0700
+@@ -230,7 +230,7 @@
+     const char* pipeline = use_ffi_pass() ?
+         "builtin.module(vhlo-to-version{target=" DS_PASS_STABLEHLO "},vhlo-legalize-to-stablehlo,func.func(ds-ffi-transform),stablehlo-legalize-to-vhlo)" :
+         "builtin.module(vhlo-to-version{target=" DS_PASS_STABLEHLO "},vhlo-legalize-to-stablehlo,"
+-        "func.func(stablehlo-legalize-composite-to-call),inline,func.func(ds-transform),stablehlo-legalize-to-vhlo)";
++        "inline,func.func(ds-transform),stablehlo-legalize-to-vhlo)";
+ 
+     // 3. Run transformation
+     int rc = run_command(binary, pipeline, in_path, out_path, err_tmp.path());

@@ -1,0 +1,5 @@
+instance type: g7e.2xlarge
+AMI:           ami-00190236a21f16738
+zone:          us-east-2c
+driver:        595.91.07
+recorded:      2026-11-26 20:59:13 UTC

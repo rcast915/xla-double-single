@@ -1,0 +1,5 @@
+2026-11-26 04:05:11  instance-type: g6e.2xlarge   ami: ami-00190236a21f16738   zone: us-east-2b
+2026-11-26 04:05:11  GPU: NVIDIA L40S   driver: 595.91.07   (full output in ~/nvidia-smi.txt)
+2026-11-26 04:06:35  apptainer installed: apptainer version 1.5.5
+2026-11-26 04:06:36  repo: on tag pasc27-freeze2 (commit 5e1a866)
+2026-11-26 04:06:41  STARTED: frozen run is going. Check progress with: grep -E '^frozen|\[frozen\]' ~/ds-experiment/logs/output/frozen_aws_l40s.out

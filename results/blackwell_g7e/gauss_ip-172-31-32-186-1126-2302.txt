@@ -1,0 +1,210 @@
+commit: 5e1a866
+GPU      : NVIDIA RTX PRO 6000 Blackwell Server Edition
+Date     : 2026-11-26T23:02:32+00:00
+Host     : ip-172-31-32-186
+Commit   : pasc27-freeze2
+Driver   : 595.91.07
+CUDA     : 13.0 (toolkit in container)
+Python   : 3.12.3
+JAX      : jax 0.12.1, jaxlib 0.12.1
+NumPy    : 2.5.5
+cuBLAS   : 13.10.1.6 (pip wheel used by JAX)
+cuDNN    : 9.28.1.4
+Image    : docker://rcast915/ds-experiment@sha256:c15f74db18d915b4a1f0506269ecfa6bd1ce7c209d7c0fc20f0e9aad158ac7b1, pulled 2026-11-26, sif sha256 53833bf01f15e1fa...
+
+
+######## setup: ds_setup.sh
+[gauss] OK: setup: ds_setup.sh
+
+######## build: mlir-ds-opt
+[gauss] OK: build: mlir-ds-opt
+
+######## test_emu_gemm.py
+
+[Section 2: MLIR structural]
+
+  PASS  default (DS_MATMUL unset): DS kernel, no emu_dgemm
+  PASS  default: no emu_dgemm
+  PASS  default (DS_MATMUL unset) is auto: n=2048 -> emu_dgemm, default strategy (emulate = 1)
+  PASS  DS_MATMUL=ds: n=2048 -> DS kernel
+  PASS  DS_MATMUL=emu: emu_dgemm call, no dot_general left
+  PASS  DS_MATMUL=emu: emulate = 1
+  PASS  DS_MATMUL=emu-eager: emu_dgemm with emulate = 2 (eager: every size)
+  PASS  DS_MATMUL=emu-eager, DS_ELEMENTWISE=0: emulate = 2
+  PASS  DS_MATMUL=cublas: emu_dgemm with emulate = 0
+  PASS  DS_MATMUL=emu without the target registered: falls back to the DS kernel
+  PASS  DS_MATMUL=auto: n=1024 below DS_EMU_MIN_N=1536 -> DS kernel
+  PASS  DS_MATMUL=auto: n=2048 -> emu_dgemm
+  PASS  DS_MATMUL=auto: emulation uses cuBLAS's default strategy (emulate = 1)
+  PASS  DS_MATMUL=auto 4096x128 . 128x4096 (Gram K=128 < DS_EMU_MIN_K=512) -> ds_gemm
+  PASS  DS_MATMUL=auto 4096x256 . 256x4096 (Gram K=256 < DS_EMU_MIN_K=512) -> ds_gemm
+  PASS  DS_MATMUL=auto 4096x512 . 512x4096 (Gram K=512) -> emu_dgemm
+  PASS  DS_MATMUL=auto 8192x8192 . 8192x256 (final N=256 < DS_EMU_MIN_MN=512) -> ds_gemm
+  PASS  DS_MATMUL=auto 4096x4096 . 4096x512 (final N=512) -> emu_dgemm
+  PASS  DS_MATMUL=auto 256x8192 . 8192x8192 (M=256 < DS_EMU_MIN_MN) -> ds_gemm
+  PASS  DS_MATMUL=auto 1024x1024 . 1024x1024 (K=1024 but (MNK)^(1/3)=1024 < 1536) -> ds_gemm
+  PASS  DS_MATMUL=auto 8192x128 . 128x8192 (cube root 2048, K=128) -> ds_gemm
+  PASS  DS_EMU_MIN_K=64: same shape -> emu_dgemm
+  PASS  DS_EMU_MIN_N=512: n=1024 -> emu_dgemm
+  PASS  batched matmul is not a plain matmul: stays native
+  PASS  DS_ELEMENTWISE=0: emu_dgemm call
+  PASS  DS_ELEMENTWISE=0: no DS split (no reduce_precision, no f32 values)
+  PASS  DS_ELEMENTWISE=0: the elementwise multiply is unchanged (1)
+  PASS  DS + emu: elementwise ops DS (reduce_precision split present) and emu_dgemm
+
+[Section 3: GPU numerical]
+
+  PASS  mm n=512 native f64: rel err 7.21e-16 < 1e-13
+  PASS  mm n=512 DS (DS kernel): rel err 2.72e-14 < 1e-12
+  PASS  mm n=512 DS + emu: rel err 7.21e-16 < 1e-13
+  PASS  mm n=512 DS + cuBLAS FFI: rel err 7.21e-16 < 1e-13
+  PASS  mm n=512 DS + emu-eager: rel err 5.37e-16 < 1e-13
+  PASS  mm n=512 emu alone: rel err 7.21e-16 < 1e-13
+  PASS  mm n=512 emu-eager alone: rel err 5.37e-16 < 1e-13
+  PASS  mm n=2048 native f64: rel err 1.57e-15 < 1e-13
+  PASS  mm n=2048 DS (DS kernel): rel err 5.42e-14 < 1e-12
+  PASS  mm n=2048 DS + emu: rel err 6.37e-16 < 1e-13
+  PASS  mm n=2048 DS + cuBLAS FFI: rel err 1.13e-15 < 1e-13
+  PASS  mm n=2048 DS + emu-eager: rel err 6.37e-16 < 1e-13
+  PASS  mm n=2048 emu alone: rel err 6.37e-16 < 1e-13
+  PASS  mm n=2048 emu-eager alone: rel err 6.37e-16 < 1e-13
+  PASS  mix n=512 native f64: rel err 7.23e-16 < 1e-13
+  PASS  mix n=512 DS (DS kernel): rel err 2.75e-14 < 1e-12
+  PASS  mix n=512 DS + emu: rel err 2.41e-15 < 1e-13
+  PASS  mix n=512 DS + cuBLAS FFI: rel err 2.41e-15 < 1e-13
+  PASS  mix n=512 DS + emu-eager: rel err 2.34e-15 < 1e-13
+  PASS  mix n=512 emu alone: rel err 7.23e-16 < 1e-13
+  PASS  mix n=512 emu-eager alone: rel err 5.39e-16 < 1e-13
+  PASS  mix n=2048 native f64: rel err 1.57e-15 < 1e-13
+  PASS  mix n=2048 DS (DS kernel): rel err 5.40e-14 < 1e-12
+  PASS  mix n=2048 DS + emu: rel err 2.38e-15 < 1e-13
+  PASS  mix n=2048 DS + cuBLAS FFI: rel err 2.57e-15 < 1e-13
+  PASS  mix n=2048 DS + emu-eager: rel err 2.38e-15 < 1e-13
+  PASS  mix n=2048 emu alone: rel err 6.36e-16 < 1e-13
+  PASS  mix n=2048 emu-eager alone: rel err 6.36e-16 < 1e-13
+  PASS  emu-eager n=512 emulates: result differs from plain DGEMM (err 5.37e-16 vs 7.21e-16)
+  PASS  emu alone, elementwise-only program: bitwise equal to native f64
+
+All emulated-DGEMM backend tests passed.
+[gauss] OK: test_emu_gemm.py
+
+######## check_gauss_coverage.py
+
+[Section 1: structural — what the pass makes of each formulation]
+
+  sizes: x 2048x16, y 2048x16, w 2048x8 (direct form: 128x16); gamma = 0.03125
+
+  == identity: x @ y.T Gram, row norms by sum(axis=1), [:, None] / [None, :]
+     lowered ops: stablehlo.add stablehlo.broadcast_in_dim stablehlo.constant stablehlo.dot_general stablehlo.exponential stablehlo.maximum stablehlo.multiply stablehlo.reduce stablehlo.subtract stablehlo.transpose
+     unsupported (consume a DS value, run native): none
+     DS_STRICT=1: accepted
+     DS_MATMUL=ds  : ds_gemm, ds_gemm
+     DS_MATMUL=emu : emu_dgemm, emu_dgemm
+     DS_MATMUL=auto: ds_gemm, ds_gemm
+
+  == identity_yt: same, with y passed pre-transposed (Gram is a plain matmul)
+     lowered ops: stablehlo.add stablehlo.broadcast_in_dim stablehlo.constant stablehlo.dot_general stablehlo.exponential stablehlo.maximum stablehlo.multiply stablehlo.reduce stablehlo.subtract
+     unsupported (consume a DS value, run native): none
+     DS_STRICT=1: accepted
+     DS_MATMUL=ds  : ds_gemm, ds_gemm
+     DS_MATMUL=emu : emu_dgemm, emu_dgemm
+     DS_MATMUL=auto: ds_gemm, ds_gemm
+
+  == identity_reshape: x @ y.T Gram, norms placed with reshape(-1, 1) / reshape(1, -1)
+     lowered ops: stablehlo.add stablehlo.broadcast_in_dim stablehlo.constant stablehlo.dot_general stablehlo.exponential stablehlo.maximum stablehlo.multiply stablehlo.reduce stablehlo.reshape stablehlo.subtract stablehlo.transpose
+     unsupported (consume a DS value, run native): none
+     DS_STRICT=1: accepted
+     DS_MATMUL=ds  : ds_gemm, ds_gemm
+     DS_MATMUL=emu : emu_dgemm, emu_dgemm
+     DS_MATMUL=auto: ds_gemm, ds_gemm
+
+  == direct: rank-3 difference x[:, None, :] - y[None, :, :], sum over the last axis
+     lowered ops: stablehlo.add stablehlo.broadcast_in_dim stablehlo.constant stablehlo.dot_general stablehlo.exponential stablehlo.multiply stablehlo.reduce stablehlo.subtract
+     unsupported (consume a DS value, run native): none
+     DS_STRICT=1: accepted
+     DS_MATMUL=ds  : ds_gemm
+     DS_MATMUL=emu : emu_dgemm
+     DS_MATMUL=auto: ds_gemm
+
+[Section 2: GPU — strict-mode compile and error of out vs NumPy f64]
+
+  == identity (2048x2048x16x8)
+     native f64      strict   err 9.23e-16
+     native f32      strict   err 3.15e-04
+     DS (DS kernel)  strict   err 5.18e-14
+     DS (DS kernel)  lenient  err 5.18e-14
+     DS + emu        strict   err 3.36e-15
+     DS + emu        lenient  err 3.36e-15
+     DS auto         strict   err 5.18e-14
+     DS auto         lenient  err 5.18e-14
+     emu alone       strict   err 1.13e-15
+     emu alone       lenient  err 1.12e-15
+  == identity_yt (2048x2048x16x8)
+     native f64      strict   err 9.18e-16
+     native f32      strict   err 3.15e-04
+     DS (DS kernel)  strict   err 5.18e-14
+     DS (DS kernel)  lenient  err 5.18e-14
+     DS + emu        strict   err 3.17e-15
+     DS + emu        lenient  err 3.17e-15
+     DS auto         strict   err 5.18e-14
+     DS auto         lenient  err 5.18e-14
+     emu alone       strict   err 1.12e-15
+     emu alone       lenient  err 1.12e-15
+  == identity_reshape (2048x2048x16x8)
+     native f64      strict   err 9.19e-16
+     native f32      strict   err 3.15e-04
+     DS (DS kernel)  strict   err 5.18e-14
+     DS (DS kernel)  lenient  err 5.18e-14
+     DS + emu        strict   err 3.36e-15
+     DS + emu        lenient  err 3.36e-15
+     DS auto         strict   err 5.18e-14
+     DS auto         lenient  err 5.18e-14
+     emu alone       strict   err 1.12e-15
+     emu alone       lenient  err 1.12e-15
+  == direct (128x128x16x8)
+     native f64      strict   err 2.86e-16
+     native f32      strict   err 3.73e-04
+     DS (DS kernel)  strict   err 1.46e-14
+     DS (DS kernel)  lenient  err 1.46e-14
+     DS + emu        strict   err 3.17e-15
+     DS + emu        lenient  err 3.17e-15
+     DS auto         strict   err 1.46e-14
+     DS auto         lenient  err 1.46e-14
+     emu alone       strict   err 2.86e-16
+     emu alone       lenient  err 2.86e-16
+[gauss] OK: check_gauss_coverage.py
+
+######## bench_gauss.py
+Gaussian kernel: x, y n x 16 in clusters of 64, w n x n/4; gamma = 1/(2 d sigma^2); DS configs run with DS_STRICT=1
+[gram] rectangular threshold: x @ y.T, x and y n x d f64, median ms (err = rel Frobenius vs NumPy, 256 rows)
+       n    d (MNK)^1/3                 native f64                  DS kernel     emu (default strategy)         emu forced (eager)
+    2048   16       406        0.134 ms   0.0e+00        0.126 ms   4.7e-15        0.188 ms   0.0e+00        0.397 ms   1.4e-16
+    2048   64       645        0.374 ms   0.0e+00        0.187 ms   7.5e-15        0.475 ms   0.0e+00        0.401 ms   2.2e-16
+    2048  128       813        0.680 ms   0.0e+00        0.282 ms   1.1e-14        0.843 ms   0.0e+00        0.384 ms   3.2e-16
+    2048  256      1024        1.286 ms   0.0e+00        0.448 ms   1.4e-14        1.597 ms   0.0e+00        0.443 ms   4.1e-16
+    4096   16       645        0.374 ms   0.0e+00        0.352 ms   4.9e-15        0.482 ms   0.0e+00        1.080 ms   1.4e-16
+    4096   64      1024        1.280 ms   0.0e+00        0.598 ms   7.9e-15        1.529 ms   0.0e+00        1.068 ms   2.3e-16
+    4096  128      1290        2.489 ms   0.0e+00        0.921 ms   1.2e-14        2.930 ms   0.0e+00        1.081 ms   3.4e-16
+    4096  256      1625        4.909 ms   0.0e+00        1.543 ms   1.5e-14        5.717 ms   0.0e+00        1.220 ms   4.3e-16
+    8192   16      1024        1.309 ms   0.0e+00        1.290 ms   5.1e-15        1.675 ms   0.0e+00        3.453 ms   1.4e-16
+    8192   64      1625        4.912 ms   0.0e+00        2.121 ms   8.7e-15        5.854 ms   0.0e+00        3.627 ms   2.5e-16
+    8192  128      2048        9.749 ms   0.0e+00        3.391 ms   1.2e-14       11.397 ms   0.0e+00        3.440 ms   3.5e-16
+    8192  256      2580       19.404 ms   0.0e+00        5.755 ms   1.6e-14       22.425 ms   0.0e+00        3.957 ms   4.5e-16
+
+[final] final-product shape: A[n,n] @ B[n,m] f64, median ms (err = rel Frobenius vs NumPy, 256 rows; emu default err = native err means cuBLAS declined)
+       n     m (MNK)^1/3                 native f64                  DS kernel     emu (default strategy)         emu forced (eager)
+    8192    64      1625        4.930 ms   1.6e-15        3.248 ms   1.1e-13        6.638 ms   1.0e-15        8.966 ms   6.8e-16
+    8192   128      2048        9.808 ms   1.6e-15        4.866 ms   1.1e-13       12.865 ms   2.3e-15        9.084 ms   6.9e-16
+    8192   256      2580       19.752 ms   3.1e-15        6.672 ms   1.1e-13        9.275 ms   6.7e-16        9.265 ms   6.7e-16
+    8192   512      3251       39.145 ms   3.1e-15       11.948 ms   1.1e-13       10.123 ms   6.7e-16       10.080 ms   6.7e-16
+    8192  1024      4096       77.973 ms   3.1e-15       20.495 ms   1.1e-13       12.114 ms   6.8e-16       12.111 ms   6.8e-16
+    8192  2048      5161      156.234 ms   3.1e-15       39.770 ms   1.1e-13       16.030 ms   6.7e-16       16.021 ms   6.7e-16
+   16384    64      2580       19.626 ms   2.3e-15       11.167 ms   1.5e-13       34.897 ms   4.3e-15       34.760 ms   7.0e-16
+   16384   128      3251       39.163 ms   3.1e-15       14.832 ms   1.5e-13       51.101 ms   3.1e-15       34.937 ms   7.0e-16
+   16384   256      4096       78.267 ms   4.3e-15       24.833 ms   1.5e-13       35.439 ms   6.9e-16       35.429 ms   6.9e-16
+   16384   512      5161      155.802 ms   4.3e-15       42.188 ms   1.5e-13       38.534 ms   6.7e-16       38.561 ms   6.7e-16
+   16384  1024      6502      312.634 ms   4.4e-15       81.805 ms   1.5e-13       45.114 ms   6.9e-16       45.107 ms   6.9e-16
+   16384  2048      8192      625.188 ms   4.4e-15      162.133 ms   1.5e-13       52.459 ms   6.9e-16       52.452 ms   6.9e-16
+[gauss] OK: bench_gauss.py
+
+[gauss] all passed

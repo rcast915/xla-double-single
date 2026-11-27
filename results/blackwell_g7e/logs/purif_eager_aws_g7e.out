@@ -1,0 +1,110 @@
+Job started: Thu Nov 26 23:42:53 UTC 2026 on ip-172-31-32-186
+[gpu_monitor] logging GPU to /home/ubuntu/ds-experiment/results/NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2342_gpulog.csv (fields: timestamp,index,clocks.sm,clocks.mem,clocks.max.sm,power.draw,power.limit,temperature.gpu,utilization.gpu,memory.used,clocks_event_reasons.active,pstate)
+Starting full DS run...
+WARNING: nv files may not be bound with --writable
+WARNING: Skipping mount /usr/bin/nvidia-cuda-mps-control [files]: /usr/bin/nvidia-cuda-mps-control doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-cuda-mps-server [files]: /usr/bin/nvidia-cuda-mps-server doesn't exist in container
+WARNING: Skipping mount /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json [files]: /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json doesn't exist in container
+WARNING: Skipping mount /usr/share/nvidia/nvoptix.bin [files]: /usr/share/nvidia/nvoptix.bin doesn't exist in container
+WARNING: Skipping mount /var/run/nvidia-persistenced/socket [files]: /var/run/nvidia-persistenced/socket doesn't exist in container
+WARNING: Skipping mount /usr/share/glvnd/egl_vendor.d/10_nvidia.json [files]: /usr/share/glvnd/egl_vendor.d/10_nvidia.json doesn't exist in container
+WARNING: Skipping mount /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json [files]: /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-smi [files]: /usr/bin/nvidia-smi doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-debugdump [files]: /usr/bin/nvidia-debugdump doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-persistenced [files]: /usr/bin/nvidia-persistenced doesn't exist in container
+GPU      : NVIDIA RTX PRO 6000 Blackwell Server Edition
+Date     : 2026-11-26T23:42:53+00:00
+Host     : ip-172-31-32-186
+Commit   : pasc27-freeze2-6-g9678494c2124
+Driver   : 595.91.07
+CUDA     : 13.0 (toolkit in container)
+Python   : 3.12.3
+JAX      : jax 0.12.1, jaxlib 0.12.1
+NumPy    : 2.5.5
+cuBLAS   : 13.10.1.6 (pip wheel used by JAX)
+cuDNN    : 9.28.1.4
+Image    : docker://rcast915/ds-experiment@sha256:c15f74db18d915b4a1f0506269ecfa6bd1ce7c209d7c0fc20f0e9aad158ac7b1, pulled 2026-11-26, sif sha256 53833bf01f15e1fa...
+
+CUBLAS_EMULATION_STRATEGY=eager
+[ds_setup] Step 1: disable JAX CUDA auto-registration
+  xla_cuda13 already disabled
+  jax_cuda13_plugin already disabled
+[ds_setup] Step 1b: JAX-side lowering companion (jax_plugins.ds_lowering: fmuladd as mul+add)
+  already linked
+[ds_setup] Step 2: build PJRT plugin
+ninja: Entering directory `pjrt_plugin/build'
+ninja: no work to do.
+[ds_setup] Step 2b: build DS matmul kernel library (cpp/ds_gemm)
+ninja: Entering directory `cpp/ds_gemm/build/ffi'
+ninja: no work to do.
+  OK: cpp/ds_gemm/build/ffi/libds_gemm_ffi.so
+[ds_setup] Step 2c: build emulated DGEMM library (cpp/emu_gemm, cuBLAS FP64 emulation)
+ninja: Entering directory `cpp/emu_gemm/build'
+ninja: no work to do.
+  OK: cpp/emu_gemm/build/libemu_dgemm_ffi.so
+[ds_setup] Step 3: verify
+  OK: [2. 4. 6. 8.]
+
+Ready. Activate DS with:
+  PJRT_NAMES_AND_LIBRARY_PATHS="cuda:/src/ds_experiment/pjrt_plugin/build/libds_pjrt_plugin.so"
+==============================================================================================================
+  Density-matrix purification (canonical, 25 iterations = 50 matmuls), 2D tight-binding, half filling
+  warmup=2, reps=5, median wall time per full purification
+==============================================================================================================
+
+  Pass coverage check: 2 iterations lowered: 4 DS kernel calls, 0 remaining dot_general, 0 untransformed ops -- OK
+
+  n = 2116  (L = 46, ne = 1058, gap 1.91)  started 23:42:57 UTC
+  run                ms  f64/run   ||P-Pexact||  ||P^2-P|| |tr P - ne| energy err  done (UTC)
+  --------------------------------------------------------------------------------------------
+  f64            553.32    1.00x        2.1e-14    1.5e-15     4.5e-13    1.3e-15  23:43:18
+  DS             161.62    3.42x        2.5e-13    3.0e-14     8.2e-12    2.2e-14  23:43:25
+  DS auto        204.08    2.71x        1.6e-14    1.8e-15     0.0e+00    2.1e-16  23:43:33
+  DS native      556.39    0.99x        2.3e-14    4.3e-15     3.2e-12    2.3e-15  23:43:57
+  DS + emu       204.57    2.70x        1.6e-14    1.8e-15     0.0e+00    2.1e-16  23:44:04
+  emu alone      202.49    2.73x        7.3e-15    5.6e-15     1.8e-12    8.5e-16  23:44:08
+  f32              7.85   70.47x        7.1e-04    1.6e-04     7.2e-03    6.5e-05  23:44:16
+
+  n = 4096  (L = 64, ne = 2048, gap 1.91)  started 23:44:19 UTC
+  run                ms  f64/run   ||P-Pexact||  ||P^2-P|| |tr P - ne| energy err  done (UTC)
+  --------------------------------------------------------------------------------------------
+  f64           3925.31    1.00x        2.8e-14    3.6e-15     2.7e-12    3.9e-15  23:45:24
+  DS            1000.30    3.92x        3.7e-13    9.2e-14     3.6e-11    2.2e-14  23:45:37
+  DS auto       1344.81    2.92x        3.9e-14    3.7e-14     3.2e-11    1.0e-14  23:45:53
+  DS native     3938.94    1.00x        3.8e-14    2.2e-14     2.3e-11    5.3e-15  23:47:02
+  DS + emu      1347.98    2.91x        3.9e-14    3.7e-14     3.2e-11    1.0e-14  23:47:18
+  emu alone     1332.32    2.95x        7.2e-15    2.6e-15     1.1e-12    0.0e+00  23:47:31
+  f32             44.51   88.18x        7.1e-04    1.7e-04     5.1e-03    6.4e-05  23:47:40
+
+Notes:
+  f64/run > 1 means that run is faster than native f64.
+  Errors are against the exact density matrix from a NumPy f64 eigendecomposition.
+  DS = DS elementwise ops + DS matmul kernel; DS native = native f64 matmuls (DS_MATMUL=native);
+  DS + emu = DS elementwise + cuBLAS-emulated matmul; emu alone = native f64 elementwise + emulated matmul.
+GPU monitor summary: /home/ubuntu/ds-experiment/results/NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2342_gpulog.csv
+  samples      287 total, 184 under load (utilization > 50%), 2026/11/26 23:42:56.422 .. 2026/11/26 23:47:38.971
+  SM clock     min   2347.0  median   2362.0  max   2422.0 MHz (max 2430)
+  power        min     93.2  median    217.2  max    585.0 W (limit 600.00)
+  temperature  min     24.0  median     38.0  max     58.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 7
+    0x0000000000000000: 177
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    90247 [No data]: 1
+    90028 /usr/bin/python3: 1
+    90686 [No data]: 1
+    90612 /usr/bin/python3: 13
+    90466 /usr/bin/python3: 2
+    89884 /usr/bin/python3: 5
+    90759 /usr/bin/python3: 2
+    90101 /usr/bin/python3: 4
+    90320 /usr/bin/python3: 1
+    89955 /usr/bin/python3: 1
+    90539 /usr/bin/python3: 3
+    90832 /usr/bin/python3: 2
+    90686 /usr/bin/python3: 3
+    90391 /usr/bin/python3: 13
+    90174 /usr/bin/python3: 2
+Job finished: Thu Nov 26 23:47:41 UTC 2026 (exit 0)

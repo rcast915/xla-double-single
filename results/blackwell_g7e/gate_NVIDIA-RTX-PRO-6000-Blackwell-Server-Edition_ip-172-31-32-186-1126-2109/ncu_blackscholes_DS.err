@@ -1,0 +1,25 @@
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 12.0)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 12.0)
+[ds_pjrt] Proxy initialized
+[ds_pjrt] StableHLO: backend 1.25.3, reporting 1.16.3 (the pass's version) so JAX serializes for the pass
+[ds_pjrt] JAX program serialized by StableHLO_v1.16.3
+[ds_pjrt] transformed 460 -> 562 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] JAX program serialized by StableHLO_v1.16.3
+[ds_pjrt] transformed 460 -> 460 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] JAX program serialized by StableHLO_v1.16.3
+[ds_pjrt] transformed 3817 -> 38514 bytes
+[ds_pjrt] Dispatching with pinned memory...

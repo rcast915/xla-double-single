@@ -1,0 +1,4 @@
+==PROF== Connected to process 47338 (/usr/bin/python3.12)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+[gate_profile] blackscholes elements=1048576 mode=f64 profiler_range=yes
+==PROF== Disconnected from process 47338

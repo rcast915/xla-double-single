@@ -1,0 +1,41 @@
+GPU monitor summary: /home/ubuntu/ds-experiment/results/NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2302_gpulog.csv
+  samples      777 total, 423 under load (utilization > 50%), 2026/11/26 23:02:48.111 .. 2026/11/26 23:15:24.606
+  SM clock     min   2347.0  median   2362.0  max   2392.0 MHz (max 2430)
+  power        min     91.7  median    212.4  max    281.1 W (limit 600.00)
+  temperature  min     27.0  median     39.0  max     53.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 5
+    0x0000000000000000: 418
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    71906 /usr/bin/python3: 1
+    68906 /usr/bin/python3: 2
+    74651 /usr/bin/python3: 4
+    71430 /usr/bin/python3: 1
+    69505 /usr/bin/python3: 1
+    74742 /usr/bin/python3: 4
+    70039 /usr/bin/python3: 1
+    73667 /usr/bin/python3: 1
+    70774 /usr/bin/python3: 1
+    71297 /usr/bin/python3: 1
+    73463 /usr/bin/python3: 1
+    72588 /usr/bin/python3: 1
+    71770 /usr/bin/python3: 1
+    71232 /usr/bin/python3: 1
+    69840 /usr/bin/python3: 2
+    74287 /usr/bin/python3: 91
+    74198 /usr/bin/python3: 1
+    73949 /usr/bin/python3: 10
+    72857 /usr/bin/python3: 1
+    74018 /usr/bin/python3: 1
+    73197 /usr/bin/python3: 1
+    74109 /usr/bin/python3: 1
+    73330 /usr/bin/python3: 1
+    71971 /usr/bin/python3: 1
+    70973 /usr/bin/python3: 1
+    70307 /usr/bin/python3: 2
+    72312 /usr/bin/python3: 1
+    69373 /usr/bin/python3: 2
+    74836 /usr/bin/python3: 4
+    70439 /usr/bin/python3: 1

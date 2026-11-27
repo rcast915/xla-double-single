@@ -1,0 +1,1307 @@
+Job started: Thu Nov 26 04:06:36 UTC 2026 on ip-172-31-20-132
+Pulling image from Docker Hub...
+INFO:    Converting OCI blobs to SIF format
+INFO:    Starting build...
+INFO:    Fetching OCI image...
+INFO:    Extracting OCI image...
+INFO:    Inserting Apptainer configuration...
+INFO:    Creating SIF file...
+Building writable sandbox...
+INFO:    Starting build...
+INFO:    Fetching OCI image...
+INFO:    Extracting OCI image...
+INFO:    Inserting Apptainer configuration...
+INFO:    Creating sandbox directory...
+INFO:    Build complete: ds-sandbox-cuda13-c15f74db18d9
+[gpu_monitor] logging GPU to /home/ubuntu/ds-experiment/results/NVIDIA-L40S_ip-172-31-20-132-1126-0417_gpulog.csv (fields: timestamp,index,clocks.sm,clocks.mem,clocks.max.sm,power.draw,power.limit,temperature.gpu,utilization.gpu,memory.used,clocks_event_reasons.active,pstate)
+Starting full DS run...
+WARNING: nv files may not be bound with --writable
+WARNING: Skipping mount /usr/bin/nvidia-smi [files]: /usr/bin/nvidia-smi doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-debugdump [files]: /usr/bin/nvidia-debugdump doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-cuda-mps-control [files]: /usr/bin/nvidia-cuda-mps-control doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-cuda-mps-server [files]: /usr/bin/nvidia-cuda-mps-server doesn't exist in container
+WARNING: Skipping mount /var/run/nvidia-persistenced/socket [files]: /var/run/nvidia-persistenced/socket doesn't exist in container
+WARNING: Skipping mount /usr/share/glvnd/egl_vendor.d/10_nvidia.json [files]: /usr/share/glvnd/egl_vendor.d/10_nvidia.json doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-persistenced [files]: /usr/bin/nvidia-persistenced doesn't exist in container
+WARNING: Skipping mount /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json [files]: /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json doesn't exist in container
+WARNING: Skipping mount /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json [files]: /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json doesn't exist in container
+WARNING: Skipping mount /usr/share/nvidia/nvoptix.bin [files]: /usr/share/nvidia/nvoptix.bin doesn't exist in container
+frozen   : YES, tag pasc27-freeze2 (5e1a866), clean tree
+sections : gate purif accuracy bs gauss emu fma
+GPU      : NVIDIA L40S
+Date     : 2026-11-26T04:17:12+00:00
+Host     : ip-172-31-20-132
+Commit   : pasc27-freeze2
+Driver   : 595.91.07
+CUDA     : 13.0 (toolkit in container)
+Python   : 3.12.3
+JAX      : jax 0.12.1, jaxlib 0.12.1
+NumPy    : 2.5.5
+cuBLAS   : 13.10.1.6 (pip wheel used by JAX)
+cuDNN    : 9.28.1.4
+Image    : docker://rcast915/ds-experiment@sha256:c15f74db18d915b4a1f0506269ecfa6bd1ce7c209d7c0fc20f0e9aad158ac7b1, pulled 2026-11-26, sif sha256 eaf4c30e9c8c84de...
+
+
+######## [04:17:13 UTC] gate (tests/run_gate.sh)
+commit : 5e1a866
+frozen : YES, tag pasc27-freeze2, clean tree
+GPU      : NVIDIA L40S
+Date     : 2026-11-26T04:17:13+00:00
+Host     : ip-172-31-20-132
+Commit   : pasc27-freeze2
+Driver   : 595.91.07
+CUDA     : 13.0 (toolkit in container)
+Python   : 3.12.3
+JAX      : jax 0.12.1, jaxlib 0.12.1
+NumPy    : 2.5.5
+cuBLAS   : 13.10.1.6 (pip wheel used by JAX)
+cuDNN    : 9.28.1.4
+Image    : docker://rcast915/ds-experiment@sha256:c15f74db18d915b4a1f0506269ecfa6bd1ce7c209d7c0fc20f0e9aad158ac7b1, pulled 2026-11-26, sif sha256 eaf4c30e9c8c84de...
+
+
+######## setup: ds_setup.sh
+[gate] OK: setup: ds_setup.sh
+
+######## build: mlir-ds-opt
+[gate] OK: build: mlir-ds-opt
+
+######## tests: run_tests.sh
+
+[1mDS Compiler Pass — Test Suite[0m
+  Project root : /src/ds_experiment
+  mlir-ds-opt  : found
+  PJRT plugin  : found
+  GPU mode     : YES
+  Benchmarks   : no (pass --bench to enable)
+
+[1mRunning: Dot Product Accuracy (f32)[0m
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+============================================================
+  Dot Product — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: dot([1,2,3],[4,5,6]) == 32.0
+  PASS  catastrophic cancellation: DS recovers tiny value
+  PASS  NaN propagation: dot with NaN element → NaN
+  PASS  Inf propagation: dot with Inf element → Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  subnormal inputs: DS error ≤ f32 error
+  PASS  mixed subnormal/normal: result is finite
+  PASS  zero vector: dot(0, b) == 0
+  PASS  self-dot (sum of squares): DS error ≤ f32 error
+  PASS  ill-conditioned sum: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  dot_general expands to 4 sub-matmuls (got 4)
+  PASS  multiply ops present for two_prod (got 8)
+  PASS  subtract ops present for two_sum (got 13)
+  PASS  plain dot_general also expands to 4 sub-matmuls (got 4)
+  PASS  jnp.sum expands to 1 DS reduce op (got 1)
+
+[Section 3: GPU Numerical]
+
+  PASS  cancellation (x+y)-x: DS recovers at least one component
+  PASS  sq_dot n=10000: DS error (2.980e-06) ≤ f32 error (7.927e-05)
+  PASS  triplet sum n=3333: DS error (0.000e+00) < f32 error (3.333e+03)
+  PASS  NaN propagation through plugin: result is NaN
+  PASS  Inf propagation through plugin: result is Inf or NaN
+
+All dot product tests passed.
+  [32m✓[0m  Dot Product Accuracy (f32) — PASSED
+
+[1mRunning: Matrix Multiply Accuracy (f32)[0m
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+============================================================
+  Matrix Multiply — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: DS error ≤ f32 error on random 4×8 @ 8×4
+  PASS  identity: DS(A @ I) matches f64 exactly
+  PASS  cancellation pattern: DS error ≤ f32 error
+  PASS  NaN propagation: NaN in A row → that output row is NaN
+  PASS  Inf propagation: Inf in A → corresponding output is Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  ill-conditioned 1×n @ n×1: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  (A*A)@B: dot_general expands to 4 sub-matmuls (got 4)
+  PASS  (A*A)@B: multiply ops for two_prod (got 8)
+  PASS  (A*A)@B: add ops for two_sum (got 14)
+  PASS  plain A@B: also expands to 4 sub-matmuls (got 4)
+  PASS  (A@B)+C: dot_general expands and add chains (dots=4, subs=18)
+
+[Section 3: GPU Numerical]
+
+  PASS  (A*A)@ones n=10000: DS error (4.649e-06) ≤ f32 error (7.927e-05)
+  PASS  standalone A@B: DS result is numerically valid (finite, non-zero)
+         (note) standalone matmul: ds_err=0.000e+00, f32_err=0.000e+00 — no improvement expected (lo=0)
+  PASS  NaN propagation through matmul plugin: row 0 contains NaN
+  PASS  (A*A)@B 256×256 HIGHEST precision: DS error (5.463e-06) ≤ f32 (5.039e-06)
+
+All matmul tests passed.
+  [32m✓[0m  Matrix Multiply Accuracy (f32) — PASSED
+
+[1mRunning: Trivial/Comparison Ops (negate/abs/compare/select/max/min)[0m
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+============================================================
+  Trivial/Comparison DS Ops — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  negate: (-3.5, -1e-6)
+  PASS  negate: double negation is identity
+  PASS  abs: hi=0.0, lo=-0.001 (value is negative) -> represents +0.001
+  PASS  abs: hi=-5.0 (clearly negative) -> negates both
+  PASS  abs: hi=5.0 (clearly positive) -> unchanged
+  PASS  compare: hi differs -> decided by hi alone
+  PASS  compare: hi tied, lo decides (a<b)
+  PASS  compare: hi tied, lo decides (a>b)
+  PASS  compare: fully equal
+  PASS  compare: NaN is unordered
+  PASS  max: hi-tied case picks larger lo
+  PASS  min: hi-tied case picks smaller lo
+
+[Section 2: MLIR Structural]
+
+  PASS  negate: pass exits cleanly
+  PASS  negate: expands to 2 stablehlo.negate ops (got 2)
+  PASS  abs: pass exits cleanly
+  PASS  abs: 2 negates (got 2)
+  PASS  abs: 1 compare (got 1)
+  PASS  abs: 2 selects (got 2)
+  PASS  compare: pass exits cleanly
+  PASS  compare: expands to >=3 compares (got 3)
+  PASS  maximum: pass exits cleanly
+  PASS  maximum: expands to >=3 compares (got 3)
+  PASS  maximum: expands to 2 selects (got 2)
+
+[DS_WARN_UNSUPPORTED diagnostic]
+
+  PASS  DS_WARN_UNSUPPORTED=1 on sin(x): warning fires
+  PASS  DS_WARN_UNSUPPORTED unset on sin(x): silent (default unchanged)
+  PASS  DS_WARN_UNSUPPORTED=1 on a supported op (add): silent
+
+[Section 3: GPU Numerical]
+
+  PASS  negate: DS matches f64 truth exactly (no rounding to introduce)
+  PASS  abs(x - y) composition: DS recovers the correct magnitude
+  PASS  compare+select: DS recovers a=eps_a, b=eps_b distinctly
+  PASS  compare+select: jnp.where(a>b, a, b) picks the larger (b)
+  PASS  maximum/minimum: correctly ordered despite f32-indistinguishable inputs
+
+All trivial-ops tests passed.
+  [32m✓[0m  Trivial/Comparison Ops (negate/abs/compare/select/max/min) — PASSED
+
+[1mRunning: Divide Accuracy (f32)[0m
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+============================================================
+  DS Divide — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  div: 6.0/3.0 (lo=0 both sides) == 2.0 exactly
+  PASS  div: 1.0/3.0 within DS bound (rel_err=8.327e-16)
+  PASS  div: 7.0/2.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 1000000000000000.0/1e-15 within DS bound (rel_err=1.126e-15)
+  PASS  div: 1e-15/1000000000000000.0 within DS bound (rel_err=7.006e-16)
+  PASS  div: 123456.789/0.00012345 within DS bound (rel_err=0.000e+00)
+  PASS  div: 3.141592653589793/2.718281828459045 within DS bound (rel_err=1.921e-16)
+  PASS  div: 1.0000001/0.9999999 within DS bound (rel_err=0.000e+00)
+  PASS  div: divisor with real lo -- within DS bound (rel_err=3.191e-15)
+  PASS  div: divisor's lo channel is actually used (not silently dropped)
+  PASS  div: DS result closer to truth than dropping the lo channel would be
+  PASS  div: 1/0 -> NaN (algorithm's own 0*inf indeterminate form, not a clean IEEE +inf)
+  PASS  div: NaN/2 -> NaN
+
+[Section 2: MLIR Structural]
+
+  PASS  divide: pass exits cleanly
+  PASS  divide: expands to 2 stablehlo.divide ops (got 2)
+  PASS  divide: multiply ops present for two_prod (got 6)
+  PASS  divide: subtract ops present (got 8)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 3.491e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14], f32_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition (a*a)/(b+c): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  div by zero through plugin: NaN (algorithm's own 0*inf indeterminate form)
+  PASS  NaN/2 through plugin: NaN
+
+All DS divide tests passed.
+  [32m✓[0m  Divide Accuracy (f32) — PASSED
+
+[1mRunning: Sqrt Accuracy (f32)[0m
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+============================================================
+  DS Sqrt — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  sqrt: sqrt(4.0) (lo=0) == 2.0 exactly
+  PASS  sqrt: sqrt(1.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(2.0) within DS bound (rel_err=4.710e-16)
+  PASS  sqrt: sqrt(3.0) within DS bound (rel_err=1.282e-15)
+  PASS  sqrt: sqrt(100.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(0.25) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(10000000000.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(1e-10) within DS bound (rel_err=1.355e-15)
+  PASS  sqrt: sqrt(3.141592653589793) within DS bound (rel_err=3.758e-16)
+  PASS  sqrt: sqrt(1.0000001) within DS bound (rel_err=1.776e-15)
+  PASS  sqrt: sqrt(123456.789) within DS bound (rel_err=1.618e-16)
+  PASS  sqrt: DS result closer to truth than dropping the lo channel would be
+  PASS  sqrt: sqrt(-4) -> NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt: sqrt(0) -> NaN (algorithm's own 0/0 from the scalar-div step, not a clean zero)
+
+[Section 2: MLIR Structural]
+
+  PASS  sqrt: pass exits cleanly
+  PASS  sqrt: exactly 1 stablehlo.sqrt op survives (got 1)
+  PASS  sqrt: expands to 2 stablehlo.divide ops via emitDsDivByScalar (got 2)
+  PASS  sqrt: multiply ops present (two_prod inside emitDsDivByScalar + the two 0.5x scalings) (got 7)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 5.960e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08], f32_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition sqrt(a*a+b*b): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  sqrt(-4) through plugin: NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt(0) through plugin: NaN (algorithm's own 0/0 from the scalar-div step)
+
+All DS sqrt tests passed.
+  [32m✓[0m  Sqrt Accuracy (f32) — PASSED
+
+[1mRunning: Mul/Div Range (f32)[0m
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: same, operands swapped: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err 5.92e-08 < 1 ulp (f32 output)
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 5.89e-08 < 1 ulp (f32 output)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 5.91e-08 < 1 ulp (f32 output)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 5.93e-08 < 1 ulp (f32 output)
+
+All range tests passed.
+  [32m✓[0m  Mul/Div Range (f32) — PASSED
+
+[1mRunning: Exp/Log Accuracy (f32)[0m
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+============================================================
+  DS Exp / Log — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  exp: exp(0) == 1 exactly
+  PASS  exp: x in [-1.0, 1.0] within DS bound (worst rel_err=1.310e-14)
+  PASS  exp: x in [-20.0, 20.0] within DS bound (worst rel_err=3.337e-14)
+  PASS  exp: x in [-60.0, 80.0] within DS bound (worst rel_err=1.172e-13)
+  PASS  exp: exp(NaN) -> NaN
+  PASS  exp: exp(+Inf) -> +Inf
+  PASS  exp: exp(-Inf) -> 0
+  PASS  exp: exp(89) overflows to +Inf
+  PASS  exp: exp(-104) underflows to 0
+  PASS  log: log(1) == 0 exactly
+  PASS  log: x in [2, 1e6] within DS bound (worst rel_err=4.784e-15)
+  PASS  log: x in [0.5, 2] within DS bound (worst rel_err=1.355e-12)
+  PASS  log: x log-uniform in [1e-30, 1e30] within DS bound (worst rel_err=2.000e-13)
+  PASS  log: x subnormal within DS bound (worst rel_err=4.894e-15)
+  PASS  log: log(NaN) -> NaN
+  PASS  log: log(+Inf) -> +Inf
+  PASS  log: log(-1) -> NaN
+  PASS  log: log(0) -> -Inf
+  PASS  log(exp(x)) == x to DS accuracy (worst abs err=1.137e-13)
+
+[Section 2: MLIR Structural]
+
+  PASS  exp (vector): pass exits cleanly
+  PASS  exp (vector): no native stablehlo.exponential survives (got 0)
+  PASS  exp (vector): 2 table gathers, hi and lo (got 2)
+  PASS  log (vector): pass exits cleanly
+  PASS  log (vector): no native stablehlo.log survives (got 0)
+  PASS  log (vector): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (scalar): pass exits cleanly
+  PASS  exp (scalar): no native stablehlo.exponential survives (got 0)
+  PASS  exp (scalar): 2 table gathers, hi and lo (got 2)
+  PASS  log (scalar): pass exits cleanly
+  PASS  log (scalar): no native stablehlo.log survives (got 0)
+  PASS  log (scalar): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (matrix): pass exits cleanly
+  PASS  exp (matrix): no native stablehlo.exponential survives (got 0)
+  PASS  exp (matrix): 2 table gathers, hi and lo (got 2)
+  PASS  log (matrix): pass exits cleanly
+  PASS  log (matrix): no native stablehlo.log survives (got 0)
+  PASS  log (matrix): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+
+[Section 3: GPU Numerical]
+
+  PASS  exp unit accuracy: max rel err 5.879e-08 < 2.384e-07
+  PASS  log unit accuracy: max rel err 5.858e-08 < 2.384e-07
+  PASS  exp: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  log: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it]
+  PASS  composition exp(a)*exp(-a) - 1: max |err| 1.421e-14 < 1e-10 (f32: ~1e-7)
+  PASS  composition log(exp(a)) - a: max |err| 2.842e-14 < 1e-10 (f32: ~1e-6)
+  PASS  exp specials: NaN, +Inf, 0, +Inf (overflow), 0 (underflow), 1
+  PASS  log specials: NaN, +Inf, NaN, NaN (negative), -Inf (zero), 0
+
+All DS exp/log tests passed.
+  [32m✓[0m  Exp/Log Accuracy (f32) — PASSED
+
+[1mRunning: Float64 → DS Accuracy[0m
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+============================================================
+  Float64 → DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference — f64 split]
+
+  PASS  f64 split: hi + lo reconstructs x  (rel err < 2^-46)
+  PASS  DS add of f64-split values ≈ native f64 add  (rel err < 2^-46)
+  PASS  DS sum n=1000: DS error (7.276e-12) ≤ f32 error (0.000e+00)
+  PASS  cancellation (x+y)-x, x=1e8, y=1e-2: DS recovers y (err < 1e-3)
+  PASS  cancellation: DS much better than naive f32
+
+[Section 2: MLIR Structural — f64 inputs]
+
+  PASS  input MLIR has f64 ops  (JAX_ENABLE_X64 active)
+  PASS  f64 add: pass exits cleanly
+  PASS  f64 add → DS: stablehlo.convert present (got 6, expected ≥ 4)
+  PASS  f64 add → DS: subtract ops for two_sum (got 16, expected ≥ 4)
+  PASS  f64 sum: pass exits cleanly
+  PASS  f64 sum → 1 DS reduce op (got 1)
+  PASS  f64 matmul: pass exits cleanly
+  PASS  f64 matmul (default) → 1 native f64 dot_general (got 1, f64-typed 1)
+  PASS  f64 (A*A)@B (default) → DS multiply feeds 1 native f64 dot (dots 1, f64 multiplies left 0)
+  PASS  f64 matmul with the DS kernel registered → 1 custom_call @ds_gemm, no dot_general (calls 1, dots 0)
+  PASS  f64 (A*A)@B with the DS kernel → DS multiply feeds the kernel call (calls 1)
+  PASS  batched f64 matmul with the DS kernel → falls back to native f64 (no kernel call)
+  PASS  (x*x).astype(f64) + 1: no untransformed ops (got 0)
+  PASS  jnp.where(c >= 0.5, 2P, P): no untransformed ops (got 0)
+  PASS  f64 matmul with DS_F32_MATMUL=1 → 4 f32 sub-matmuls (got 4)
+
+[Section 3: GPU Numerical — f64 inputs via DS plugin]
+
+  PASS  f64 cancellation: DS-f32 recovers y  (max rel err < 0.01)
+  PASS  f64 cancellation: DS better than naive f32
+  PASS  f64 sum n=10000: DS error (2.615e-12) ≤ f32 error (1.221e-04)
+  PASS  f64 (A*A)@B through plugin [DS kernel]: f64-accurate (rel err 1.96e-14 < 1e-12)
+  PASS  (x*x).astype(f64) on f32 x through plugin: exact (DS pair kept across convert)
+  PASS  NaN propagation through plugin (f64 input): result is NaN
+
+All f64 DS tests passed.
+  [32m✓[0m  Float64 → DS Accuracy — PASSED
+
+[1mSummary[0m
+  Passed : 8
+  Failed : 0
+  [32m✓[0m  All test suites passed.
+[gate] OK: tests: run_tests.sh
+
+######## tests: test_emu_gemm.py
+
+[Section 2: MLIR structural]
+
+  PASS  default (DS_MATMUL unset): DS kernel, no emu_dgemm
+  PASS  default: no emu_dgemm
+  PASS  default (DS_MATMUL unset) is auto: n=2048 -> emu_dgemm, default strategy (emulate = 1)
+  PASS  DS_MATMUL=ds: n=2048 -> DS kernel
+  PASS  DS_MATMUL=emu: emu_dgemm call, no dot_general left
+  PASS  DS_MATMUL=emu: emulate = 1
+  PASS  DS_MATMUL=emu-eager: emu_dgemm with emulate = 2 (eager: every size)
+  PASS  DS_MATMUL=emu-eager, DS_ELEMENTWISE=0: emulate = 2
+  PASS  DS_MATMUL=cublas: emu_dgemm with emulate = 0
+  PASS  DS_MATMUL=emu without the target registered: falls back to the DS kernel
+  PASS  DS_MATMUL=auto: n=1024 below DS_EMU_MIN_N=1536 -> DS kernel
+  PASS  DS_MATMUL=auto: n=2048 -> emu_dgemm
+  PASS  DS_MATMUL=auto: emulation uses cuBLAS's default strategy (emulate = 1)
+  PASS  DS_MATMUL=auto 4096x128 . 128x4096 (Gram K=128 < DS_EMU_MIN_K=512) -> ds_gemm
+  PASS  DS_MATMUL=auto 4096x256 . 256x4096 (Gram K=256 < DS_EMU_MIN_K=512) -> ds_gemm
+  PASS  DS_MATMUL=auto 4096x512 . 512x4096 (Gram K=512) -> emu_dgemm
+  PASS  DS_MATMUL=auto 8192x8192 . 8192x256 (final N=256 < DS_EMU_MIN_MN=512) -> ds_gemm
+  PASS  DS_MATMUL=auto 4096x4096 . 4096x512 (final N=512) -> emu_dgemm
+  PASS  DS_MATMUL=auto 256x8192 . 8192x8192 (M=256 < DS_EMU_MIN_MN) -> ds_gemm
+  PASS  DS_MATMUL=auto 1024x1024 . 1024x1024 (K=1024 but (MNK)^(1/3)=1024 < 1536) -> ds_gemm
+  PASS  DS_MATMUL=auto 8192x128 . 128x8192 (cube root 2048, K=128) -> ds_gemm
+  PASS  DS_EMU_MIN_K=64: same shape -> emu_dgemm
+  PASS  DS_EMU_MIN_N=512: n=1024 -> emu_dgemm
+  PASS  batched matmul is not a plain matmul: stays native
+  PASS  DS_ELEMENTWISE=0: emu_dgemm call
+  PASS  DS_ELEMENTWISE=0: no DS split (no reduce_precision, no f32 values)
+  PASS  DS_ELEMENTWISE=0: the elementwise multiply is unchanged (1)
+  PASS  DS + emu: elementwise ops DS (reduce_precision split present) and emu_dgemm
+
+[Section 3: GPU numerical]
+
+  PASS  mm n=512 native f64: rel err 7.21e-16 < 1e-13
+  PASS  mm n=512 DS (DS kernel): rel err 2.72e-14 < 1e-12
+  PASS  mm n=512 DS + emu: rel err 5.37e-16 < 1e-13
+  PASS  mm n=512 DS + cuBLAS FFI: rel err 7.21e-16 < 1e-13
+  PASS  mm n=512 DS + emu-eager: rel err 5.37e-16 < 1e-13
+  PASS  mm n=512 emu alone: rel err 5.37e-16 < 1e-13
+  PASS  mm n=512 emu-eager alone: rel err 5.37e-16 < 1e-13
+  PASS  mm n=2048 native f64: rel err 1.58e-15 < 1e-13
+  PASS  mm n=2048 DS (DS kernel): rel err 5.42e-14 < 1e-12
+  PASS  mm n=2048 DS + emu: rel err 5.48e-16 < 1e-13
+  PASS  mm n=2048 DS + cuBLAS FFI: rel err 1.58e-15 < 1e-13
+  PASS  mm n=2048 DS + emu-eager: rel err 5.48e-16 < 1e-13
+  PASS  mm n=2048 emu alone: rel err 5.48e-16 < 1e-13
+  PASS  mm n=2048 emu-eager alone: rel err 5.48e-16 < 1e-13
+  PASS  mix n=512 native f64: rel err 7.23e-16 < 1e-13
+  PASS  mix n=512 DS (DS kernel): rel err 2.75e-14 < 1e-12
+  PASS  mix n=512 DS + emu: rel err 2.34e-15 < 1e-13
+  PASS  mix n=512 DS + cuBLAS FFI: rel err 2.41e-15 < 1e-13
+  PASS  mix n=512 DS + emu-eager: rel err 2.34e-15 < 1e-13
+  PASS  mix n=512 emu alone: rel err 5.39e-16 < 1e-13
+  PASS  mix n=512 emu-eager alone: rel err 5.39e-16 < 1e-13
+  PASS  mix n=2048 native f64: rel err 1.57e-15 < 1e-13
+  PASS  mix n=2048 DS (DS kernel): rel err 5.40e-14 < 1e-12
+  PASS  mix n=2048 DS + emu: rel err 2.36e-15 < 1e-13
+  PASS  mix n=2048 DS + cuBLAS FFI: rel err 2.79e-15 < 1e-13
+  PASS  mix n=2048 DS + emu-eager: rel err 2.36e-15 < 1e-13
+  PASS  mix n=2048 emu alone: rel err 5.47e-16 < 1e-13
+  PASS  mix n=2048 emu-eager alone: rel err 5.47e-16 < 1e-13
+  PASS  emu-eager n=512 emulates: result differs from plain DGEMM (err 5.37e-16 vs 7.21e-16)
+  PASS  emu alone, elementwise-only program: bitwise equal to native f64
+
+All emulated-DGEMM backend tests passed.
+[gate] OK: tests: test_emu_gemm.py
+
+######## strict mode: gate_strict.py
+[gate: strict mode] DS_STRICT=1, every program must reach the pass at StableHLO_v1.16.3, no fallback
+  PASS  black-scholes 1M                                 3 programs at StableHLO_v1.16.3
+  PASS  purification n=1024                              2 programs at StableHLO_v1.16.3
+  PASS  gaussian n=4096 m=64 (DS kernel)                 1 programs at StableHLO_v1.16.3
+  PASS  gaussian n=4096 m=1024 (emu final)               1 programs at StableHLO_v1.16.3
+  PASS  matmul 2048 (auto -> emu)                        1 programs at StableHLO_v1.16.3
+  PASS  math functions (erf, erfc, exp, log, sqrt, div)  1 programs at StableHLO_v1.16.3
+[gate: strict mode] 6/6 passed
+[gate] OK: strict mode: gate_strict.py
+
+######## baseline: bypass vs plain JAX (bench_f64_baseline.py, L=64)
+====================================================================================================
+  f64 baseline: plain JAX vs proxy (DS_BYPASS=1) vs StableHLO 1.16.3 serialization
+  purification, 25 iterations = 50 matmuls, native f64 throughout
+  warmup=2, reps=5 per process (median), 3 interleaved rounds
+  real plugin: /usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/xla_cuda_plugin.so
+====================================================================================================
+
+  n = 4096  (L = 64)  ran 04:20:32 .. 04:28:47 UTC
+  run           median ms       min       max  vs plain    max |P - P_plain|, rounds  serialized by (proxy log)
+  ----------------------------------------------------------------------------------------------------------
+  plain JAX       6013.76   6013.73   6013.76    1.000x             0.0e+00..9.3e-15  (not logged)
+  DS_BYPASS=1     6013.72   6013.65   6013.85    1.000x             0.0e+00..9.3e-15  (not logged)
+  1.16.3 f64      6013.79   6013.73   6013.82    1.000x             0.0e+00..9.3e-15  StableHLO_v1.16.3
+
+Notes:
+  vs plain = median time / plain JAX median time (1.000x = no change).
+  min/max over the rounds: a mode whose spread covers the others' medians shows no
+  measurable difference. 0.0e+00 = output bitwise identical to plain JAX.
+  max |P - P_plain|: min..max over rounds, against plain JAX's first round; plain
+  JAX's own row is its run-to-run variation (fresh process, fresh autotuning).
+  XLA_FLAGS: (unset)
+  DS_BYPASS=1 is the f64 baseline in every other benchmark; it is not downgraded.
+  The 1.16.3 row is the f64 program as the pass receives it, compiled natively.
+[gate] OK: baseline: bypass vs plain JAX (bench_f64_baseline.py, L=64)
+
+######## coverage: check_fallback.py
+fn        DS err   f64 err   f32 err          strict  unsupported ops (DS_WARN_UNSUPPORTED)  |  composites  |  ops in the lowered program
+erf     2.08e-14  2.17e-16  2.22e-07              ok  -  |  -  |  chlo.erf mhlo.num_partitions mhlo.num_replicas
+erfc    2.46e-14  6.49e-16  3.31e-07              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas abs add broadcast_in_dim compare constant divide exponential minimum multiply negate select subtract
+log1p   2.21e-16  2.21e-16  7.58e-08    aborted (-6)  stablehlo.log_plus_one  |  -  |  mhlo.num_partitions mhlo.num_replicas log_plus_one
+expm1   2.20e-16  2.20e-16  9.41e-08    aborted (-6)  stablehlo.exponential_minus_one  |  -  |  mhlo.num_partitions mhlo.num_replicas exponential_minus_one
+tanh    3.97e-16  3.97e-16  2.64e-07    aborted (-6)  stablehlo.tanh  |  -  |  mhlo.num_partitions mhlo.num_replicas tanh
+sin     2.20e-16  2.20e-16  1.08e-07    aborted (-6)  stablehlo.sine  |  -  |  mhlo.num_partitions mhlo.num_replicas sine
+cos     2.22e-16  2.22e-16  1.01e-07    aborted (-6)  stablehlo.cosine  |  -  |  mhlo.num_partitions mhlo.num_replicas cosine
+pow     2.22e-16  2.22e-16  1.55e-07    aborted (-6)  stablehlo.power  |  -  |  mhlo.num_partitions mhlo.num_replicas broadcast_in_dim constant power
+rsqrt   2.22e-16  2.22e-16  1.11e-07    aborted (-6)  stablehlo.rsqrt  |  -  |  mhlo.num_partitions mhlo.num_replicas rsqrt
+exp     1.23e-14  2.20e-16  1.24e-07              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas exponential
+log     1.51e-12  2.15e-16  7.52e-08              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas log
+sqrt    7.22e-15  0.00e+00  9.08e-08              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas sqrt
+[gate] OK: coverage: check_fallback.py
+
+######## coverage: check_gauss_coverage.py
+
+[Section 1: structural — what the pass makes of each formulation]
+
+  sizes: x 2048x16, y 2048x16, w 2048x8 (direct form: 128x16); gamma = 0.03125
+
+  == identity: x @ y.T Gram, row norms by sum(axis=1), [:, None] / [None, :]
+     lowered ops: stablehlo.add stablehlo.broadcast_in_dim stablehlo.constant stablehlo.dot_general stablehlo.exponential stablehlo.maximum stablehlo.multiply stablehlo.reduce stablehlo.subtract stablehlo.transpose
+     unsupported (consume a DS value, run native): none
+     DS_STRICT=1: accepted
+     DS_MATMUL=ds  : ds_gemm, ds_gemm
+     DS_MATMUL=emu : emu_dgemm, emu_dgemm
+     DS_MATMUL=auto: ds_gemm, ds_gemm
+
+  == identity_yt: same, with y passed pre-transposed (Gram is a plain matmul)
+     lowered ops: stablehlo.add stablehlo.broadcast_in_dim stablehlo.constant stablehlo.dot_general stablehlo.exponential stablehlo.maximum stablehlo.multiply stablehlo.reduce stablehlo.subtract
+     unsupported (consume a DS value, run native): none
+     DS_STRICT=1: accepted
+     DS_MATMUL=ds  : ds_gemm, ds_gemm
+     DS_MATMUL=emu : emu_dgemm, emu_dgemm
+     DS_MATMUL=auto: ds_gemm, ds_gemm
+
+  == identity_reshape: x @ y.T Gram, norms placed with reshape(-1, 1) / reshape(1, -1)
+     lowered ops: stablehlo.add stablehlo.broadcast_in_dim stablehlo.constant stablehlo.dot_general stablehlo.exponential stablehlo.maximum stablehlo.multiply stablehlo.reduce stablehlo.reshape stablehlo.subtract stablehlo.transpose
+     unsupported (consume a DS value, run native): none
+     DS_STRICT=1: accepted
+     DS_MATMUL=ds  : ds_gemm, ds_gemm
+     DS_MATMUL=emu : emu_dgemm, emu_dgemm
+     DS_MATMUL=auto: ds_gemm, ds_gemm
+
+  == direct: rank-3 difference x[:, None, :] - y[None, :, :], sum over the last axis
+     lowered ops: stablehlo.add stablehlo.broadcast_in_dim stablehlo.constant stablehlo.dot_general stablehlo.exponential stablehlo.multiply stablehlo.reduce stablehlo.subtract
+     unsupported (consume a DS value, run native): none
+     DS_STRICT=1: accepted
+     DS_MATMUL=ds  : ds_gemm
+     DS_MATMUL=emu : emu_dgemm
+     DS_MATMUL=auto: ds_gemm
+
+[Section 2: GPU — strict-mode compile and error of out vs NumPy f64]
+
+  == identity (2048x2048x16x8)
+     native f64      strict   err 1.50e-15
+     native f32      strict   err 3.15e-04
+     DS (DS kernel)  strict   err 5.18e-14
+     DS (DS kernel)  lenient  err 5.18e-14
+     DS + emu        strict   err 3.35e-15
+     DS + emu        lenient  err 3.35e-15
+     DS auto         strict   err 5.18e-14
+     DS auto         lenient  err 5.18e-14
+     emu alone       strict   err 1.17e-15
+     emu alone       lenient  err 1.17e-15
+  == identity_yt (2048x2048x16x8)
+     native f64      strict   err 1.50e-15
+     native f32      strict   err 3.15e-04
+     DS (DS kernel)  strict   err 5.18e-14
+     DS (DS kernel)  lenient  err 5.18e-14
+     DS + emu        strict   err 3.16e-15
+     DS + emu        lenient  err 3.16e-15
+     DS auto         strict   err 5.18e-14
+     DS auto         lenient  err 5.18e-14
+     emu alone       strict   err 1.17e-15
+     emu alone       lenient  err 1.17e-15
+  == identity_reshape (2048x2048x16x8)
+     native f64      strict   err 1.50e-15
+     native f32      strict   err 3.15e-04
+     DS (DS kernel)  strict   err 5.18e-14
+     DS (DS kernel)  lenient  err 5.18e-14
+     DS + emu        strict   err 3.35e-15
+     DS + emu        lenient  err 3.35e-15
+     DS auto         strict   err 5.18e-14
+     DS auto         lenient  err 5.18e-14
+     emu alone       strict   err 1.16e-15
+     emu alone       lenient  err 1.16e-15
+  == direct (128x128x16x8)
+     native f64      strict   err 2.84e-16
+     native f32      strict   err 3.73e-04
+     DS (DS kernel)  strict   err 1.46e-14
+     DS (DS kernel)  lenient  err 1.46e-14
+     DS + emu        strict   err 3.17e-15
+     DS + emu        lenient  err 3.17e-15
+     DS auto         strict   err 1.46e-14
+     DS auto         lenient  err 1.46e-14
+     emu alone       strict   err 2.84e-16
+     emu alone       lenient  err 2.84e-16
+[gate] OK: coverage: check_gauss_coverage.py
+
+######## executed instructions (Nsight Compute)
+ncu: /usr/local/cuda/bin/ncu   (per element: per option for Black-Scholes, per kernel-matrix entry for the Gaussian)
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] Proxy initialized
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] Proxy initialized
+
+[gate] 4 FAILED:
+  - ncu blackscholes f64
+  - ncu blackscholes DS
+  - ncu gauss f64
+  - ncu gauss DS
+[frozen] OK: gate (tests/run_gate.sh)
+
+######## [04:32:53 UTC] four-way purification (bench_purification.py)
+==============================================================================================================
+  Density-matrix purification (canonical, 25 iterations = 50 matmuls), 2D tight-binding, half filling
+  warmup=2, reps=5, median wall time per full purification
+==============================================================================================================
+
+  Pass coverage check: 2 iterations lowered: 4 DS kernel calls, 0 remaining dot_general, 0 untransformed ops -- OK
+
+  n = 1024  (L = 32, ne = 512, gap 1.91)  started 04:32:54 UTC
+  run                ms  f64/run   ||P-Pexact||  ||P^2-P|| |tr P - ne| energy err  done (UTC)
+  --------------------------------------------------------------------------------------------
+  f64            103.31    1.00x        9.7e-15    7.4e-16     0.0e+00    0.0e+00  04:33:01
+  DS              29.87    3.46x        2.1e-13    7.2e-14     1.4e-11    1.9e-14  04:33:09
+  DS auto         29.79    3.47x        2.1e-13    7.2e-14     1.4e-11    1.9e-14  04:33:17
+  DS native      100.70    1.03x        5.8e-14    5.5e-14     1.7e-11    2.5e-14  04:33:30
+  DS + emu        46.85    2.20x        5.0e-14    4.8e-14     1.2e-11    1.6e-14  04:33:39
+  emu alone       47.00    2.20x        3.5e-15    4.9e-16     0.0e+00    0.0e+00  04:33:42
+  f32              2.06   50.21x        7.1e-04    1.7e-04     1.6e-03    6.3e-05  04:33:47
+
+  n = 2116  (L = 46, ne = 1058, gap 1.91)  started 04:33:47 UTC
+  run                ms  f64/run   ||P-Pexact||  ||P^2-P|| |tr P - ne| energy err  done (UTC)
+  --------------------------------------------------------------------------------------------
+  f64            878.72    1.00x        2.1e-14    1.5e-15     4.5e-13    1.3e-15  04:34:01
+  DS             248.43    3.54x        2.5e-13    3.0e-14     8.2e-12    2.2e-14  04:34:10
+  DS auto        370.80    2.37x        5.1e-14    5.0e-14     1.9e-11    9.8e-15  04:34:21
+  DS native      883.20    0.99x        2.3e-14    4.2e-15     3.2e-12    2.3e-15  04:34:40
+  DS + emu       370.67    2.37x        5.1e-14    5.0e-14     1.9e-11    9.8e-15  04:34:51
+  emu alone      366.06    2.40x        4.8e-15    4.8e-16     0.0e+00    0.0e+00  04:34:56
+  f32             14.10   62.32x        7.1e-04    1.6e-04     6.1e-03    6.4e-05  04:35:00
+
+  n = 4096  (L = 64, ne = 2048, gap 1.91)  started 04:35:06 UTC
+  run                ms  f64/run   ||P-Pexact||  ||P^2-P|| |tr P - ne| energy err  done (UTC)
+  --------------------------------------------------------------------------------------------
+  f64           6013.66    1.00x        2.8e-14    4.9e-15     9.1e-13    3.7e-15  04:36:01
+  DS            1797.97    3.34x        3.7e-13    9.2e-14     3.6e-11    2.2e-14  04:36:22
+  DS auto       2233.42    2.69x        8.2e-14    8.0e-14     1.1e-10    4.1e-14  04:36:47
+  DS native     6047.19    0.99x        3.8e-14    2.2e-14     2.3e-11    5.3e-15  04:37:49
+  DS + emu      2233.59    2.69x        8.2e-14    8.0e-14     1.1e-10    4.1e-14  04:38:14
+  emu alone     2198.27    2.74x        6.9e-15    1.2e-15     9.1e-13    0.0e+00  04:38:32
+  f32             78.48   76.63x        7.1e-04    1.7e-04     1.3e-02    6.8e-05  04:38:39
+
+Notes:
+  f64/run > 1 means that run is faster than native f64.
+  Errors are against the exact density matrix from a NumPy f64 eigendecomposition.
+  DS = DS elementwise ops + DS matmul kernel; DS native = native f64 matmuls (DS_MATMUL=native);
+  DS + emu = DS elementwise + cuBLAS-emulated matmul; emu alone = native f64 elementwise + emulated matmul.
+[frozen] OK: four-way purification (bench_purification.py)
+
+######## [04:38:39 UTC] per-op: math functions vs exact reference (check_fallback.py)
+fn        DS err   f64 err   f32 err          strict  unsupported ops (DS_WARN_UNSUPPORTED)  |  composites  |  ops in the lowered program
+erf     2.08e-14  2.17e-16  2.22e-07              ok  -  |  -  |  chlo.erf mhlo.num_partitions mhlo.num_replicas
+erfc    2.46e-14  6.49e-16  3.31e-07              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas abs add broadcast_in_dim compare constant divide exponential minimum multiply negate select subtract
+log1p   2.21e-16  2.21e-16  7.58e-08    aborted (-6)  stablehlo.log_plus_one  |  -  |  mhlo.num_partitions mhlo.num_replicas log_plus_one
+expm1   2.20e-16  2.20e-16  9.41e-08    aborted (-6)  stablehlo.exponential_minus_one  |  -  |  mhlo.num_partitions mhlo.num_replicas exponential_minus_one
+tanh    3.97e-16  3.97e-16  2.64e-07    aborted (-6)  stablehlo.tanh  |  -  |  mhlo.num_partitions mhlo.num_replicas tanh
+sin     2.20e-16  2.20e-16  1.08e-07    aborted (-6)  stablehlo.sine  |  -  |  mhlo.num_partitions mhlo.num_replicas sine
+cos     2.22e-16  2.22e-16  1.01e-07    aborted (-6)  stablehlo.cosine  |  -  |  mhlo.num_partitions mhlo.num_replicas cosine
+pow     2.22e-16  2.22e-16  1.55e-07    aborted (-6)  stablehlo.power  |  -  |  mhlo.num_partitions mhlo.num_replicas broadcast_in_dim constant power
+rsqrt   2.22e-16  2.22e-16  1.11e-07    aborted (-6)  stablehlo.rsqrt  |  -  |  mhlo.num_partitions mhlo.num_replicas rsqrt
+exp     1.23e-14  2.20e-16  1.24e-07              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas exponential
+log     1.51e-12  2.15e-16  7.52e-08              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas log
+sqrt    7.22e-15  0.00e+00  9.08e-08              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas sqrt
+[frozen] OK: per-op: math functions vs exact reference (check_fallback.py)
+
+######## [04:40:12 UTC] per-op: f64 diagnostics (diag_f64_ops.py)
+
+Max relative error vs NumPy f64 (f64 inputs, n=4096)
+
+  case                            DS default  DS no-algsimp    native f64
+  ------------------------------------------------------------------------
+  identity  x + 0.0                 1.77e-15       1.77e-15      0.00e+00
+  add       x + y                   5.61e-15       5.61e-15      0.00e+00
+  sub       x - y                   2.99e-11       2.99e-11      0.00e+00
+  mul       x * y                   9.09e-15       9.09e-15      0.00e+00
+  mul const x * 0.2316419           7.46e-15       7.46e-15      0.00e+00
+  add const 1.0 + x                 3.88e-15       3.88e-15      0.00e+00
+  sub const 1.0 - x                 4.98e-12       4.98e-12      0.00e+00
+  mul chain -0.5 * x * x            8.80e-15       8.80e-15      0.00e+00
+  div       x / y                   2.55e-14       2.55e-14      0.00e+00
+  div const 1.0 / x                 1.99e-14       1.99e-14      0.00e+00
+  sqrt      sqrt(x)                 8.77e-15       8.77e-15      0.00e+00
+  exp       exp(x)                  1.30e-14       1.30e-14      2.15e-16
+  exp       exp(-x)                 1.54e-14       1.54e-14      2.15e-16
+  log       log(x)                  4.98e-12       4.98e-12      2.05e-16
+  log       log(x / y)              5.13e-11       5.13e-11      1.89e-16
+  select    where(x<y,-x,x)         1.77e-15       1.77e-15      0.00e+00
+  sum       sum(x)                  5.08e-16       5.08e-16      0.00e+00
+  sum       sum(full 0.1)           2.61e-15       2.61e-15      3.41e-16
+  BS d1                             4.99e-10       4.99e-10      3.15e-15
+  BS cndf(x - 1.5)                  5.35e-14       5.35e-14      5.99e-16
+  BS cndf(d1)                      4.61e+283      4.61e+283      1.74e-14
+  BS strike*exp(-r*t)               9.63e-15       9.63e-15      2.15e-16
+
+  DS should be ~1e-12 or better. ~1e-7 = a step ran at f32 precision.
+  Accurate only under no-algsimp = an XLA rewrite is breaking the sequence.
+[frozen] OK: per-op: f64 diagnostics (diag_f64_ops.py)
+
+######## [04:40:26 UTC] range sweep: mul/div to FLT_MAX (test_ds_range.py)
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: same, operands swapped: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err 5.92e-08 < 1 ulp (f32 output)
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 5.89e-08 < 1 ulp (f32 output)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 5.91e-08 < 1 ulp (f32 output)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 5.93e-08 < 1 ulp (f32 output)
+
+All range tests passed.
+[frozen] OK: range sweep: mul/div to FLT_MAX (test_ds_range.py)
+
+######## [04:40:30 UTC] range sweep, pairs (DS_RETURN_PAIRS=1)
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda13_disabled/__init__.py", line 149, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda13 does not exist
+[ds_pjrt] real plugin PJRT API 0.118, proxy built for 0.118
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] emulated DGEMM (cuBLAS) registered (target emu_dgemm, platform CUDA; GPU compute capability 8.9)
+[ds_pjrt] Proxy initialized
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  mul: same, operands swapped: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 1.49e-14 < 2^-40 (pair)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 1.82e-14 < 2^-40 (pair)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 1.92e-14 < 2^-40 (pair)
+
+All range tests passed.
+[frozen] OK: range sweep, pairs (DS_RETURN_PAIRS=1)
+
+######## [04:40:35 UTC] Black-Scholes f64 / DS / f32 (bench_blackscholes.py)
+================================================================================================
+  Black-Scholes (PARSEC kernel) — native f64 vs DS-f32 vs native f32
+  warmup=5, reps=30, median reported
+================================================================================================
+
+         Batch    f64 (ms)     DS (ms)    f32 (ms)    f64/DS   f64 relerr    DS relerr   f32 relerr
+  ----------------------------------------------------------------------------------------------
+         1,024       0.122       0.129       0.127     0.95×     2.27e-14     3.22e-11     1.17e-03
+        65,536       0.154       0.133       0.116     1.15×     4.83e-13     1.85e-10     7.81e-03
+     1,048,576       0.640       0.287       0.147     2.23×     1.05e-11     2.34e-10     7.85e-03
+    16,777,216       6.046       5.092       0.783     1.19×     1.24e-11     2.58e-10     9.76e-03
+
+Notes:
+  f64/DS > 1 means DS-f32 is faster than native f64.
+  relerr = max relative error of the returned prices against a NumPy
+    f64 evaluation of the same kernel, over prices above 1e-3.
+  A NaN count in place of an error means that run produced NaNs.
+[frozen] OK: Black-Scholes f64 / DS / f32 (bench_blackscholes.py)
+
+######## [04:41:19 UTC] Black-Scholes rotated timing + bytes/option (bench_variants.py, default build)
+Variants:
+  default          DS_SPLIT=mask
+
+Optimized HLO, Black-Scholes 16M (one compile per variant):
+  variant          kernels  B/option  DS rel err
+  default                3     196.0    2.58e-10
+
+Timing: warmup=5, reps=30 per measurement, 5 rounds, variant order rotated each round (ms)
+  round       batch        default        f64
+      1  16,777,216          5.048      6.017
+      1  67,108,864         21.017     23.271
+      2  16,777,216          5.032      6.057
+      2  67,108,864         21.003     23.268
+      3  16,777,216          5.072      6.044
+      3  67,108,864         21.002     23.285
+      4  16,777,216          5.097      6.021
+      4  67,108,864         21.009     23.268
+      5  16,777,216          5.003      6.050
+      5  67,108,864         21.008     23.276
+
+Summary: median over rounds [min, max] ms; ratio is to 'default'; f64/DS is the speedup over native f64
+  batch 16,777,216   (f64 6.044 ms [6.017, 6.057])
+    default             5.048 [5.003, 5.097]   x1.000 vs default   f64/DS 1.20x   196 B/option
+  batch 67,108,864   (f64 23.271 ms [23.268, 23.285])
+    default            21.008 [21.002, 21.017]   x1.000 vs default   f64/DS 1.11x   196 B/option
+[frozen] OK: Black-Scholes rotated timing + bytes/option (bench_variants.py, default build)
+
+######## [04:45:30 UTC] Gaussian kernel: accuracy + paper pair (bench_gauss.py)
+Gaussian kernel: x, y n x 16 in clusters of 64, w n x n/4; gamma = 1/(2 d sigma^2); DS configs run with DS_STRICT=1
+
+[accuracy] n = 2048; close = same-cluster pairs (64x64 per cluster, 32 clusters); reference from direct differences in f64
+  config                      sigma    d2<0  d2 err med  d2 err max  K err med  K err max   out err
+  native f64                  1e-02   0.00%    9.06e-13    2.98e-11   8.68e-13   9.54e-12  1.50e-12
+  native f32                  1e-02  18.95%    7.54e-01    2.23e+01   6.15e-01   1.21e+01  8.32e-01
+  DS auto (default rule)      1e-02   0.00%    2.64e-11    1.56e-09   2.53e-11   4.80e-10  4.84e-11
+  DS, DS kernel only          1e-02   0.00%    2.64e-11    1.56e-09   2.53e-11   4.80e-10  4.84e-11
+  DS, emulation forced        1e-02   0.00%    1.36e-11    5.22e-10   1.29e-11   1.63e-10  2.34e-11
+  emulation alone, auto       1e-02   0.00%    9.06e-13    2.98e-11   8.68e-13   9.54e-12  1.50e-12
+  emulation alone, forced     1e-02   0.00%    6.72e-13    1.38e-11   6.46e-13   5.78e-12  1.08e-12
+
+  native f64                  1e-03   0.00%    9.59e-11    1.72e-09   9.34e-11   7.84e-10  1.46e-10
+  native f32                  1e-03  50.40%    7.61e+01    2.69e+03   1.00e+00   2.19e+01  1.29e+00
+  DS auto (default rule)      1e-03   0.00%    2.72e-09    6.05e-08   2.64e-09   4.19e-08  4.49e-09
+  DS, DS kernel only          1e-03   0.00%    2.72e-09    6.05e-08   2.64e-09   4.19e-08  4.49e-09
+  DS, emulation forced        1e-03   0.00%    1.42e-09    4.18e-08   1.38e-09   1.25e-08  2.23e-09
+  emulation alone, auto       1e-03   0.00%    9.59e-11    1.72e-09   9.34e-11   7.84e-10  1.46e-10
+  emulation alone, forced     1e-03   0.00%    7.37e-11    1.72e-09   7.19e-11   5.71e-10  1.13e-10
+
+  native f64                  1e-04   0.00%    9.39e-09    2.34e-07   8.90e-09   9.41e-08  1.51e-08
+  native f32                  1e-04  39.97%    9.80e+03    2.66e+05   1.00e+00   1.84e+01  1.22e+00
+  DS auto (default rule)      1e-04   0.00%    2.76e-07    1.05e-05   2.61e-07   4.75e-06  4.92e-07
+  DS, DS kernel only          1e-04   0.00%    2.76e-07    1.05e-05   2.61e-07   4.75e-06  4.92e-07
+  DS, emulation forced        1e-04   0.00%    1.37e-07    3.98e-06   1.30e-07   1.53e-06  2.33e-07
+  emulation alone, auto       1e-04   0.00%    9.39e-09    2.34e-07   8.90e-09   9.41e-08  1.51e-08
+  emulation alone, forced     1e-04   0.00%    6.98e-09    1.85e-07   6.60e-09   5.95e-08  1.11e-08
+
+[time] whole workload, median ms (the input pass and output recombine included); pieces for native f64 only
+  n = 16384, m = 64: (MNK)^(1/3) Gram 1625 -> DS kernel, final 2580 -> DS kernel under auto
+  n = 16384, m = 4096: (MNK)^(1/3) Gram 1625 -> DS kernel, final 10321 -> emu under auto
+
+  n = 16384, m = 64
+    native f64                     60.076 ms  1.00x vs f64   [Gram 7.869, elementwise 14.042 (23% of whole), final 30.909; 1 - matmuls/whole = 35%]
+    native f32                      6.548 ms  9.17x vs f64   [Gram 1.643, elementwise 3.521 (54% of whole), final 1.814; 1 - matmuls/whole = 47%]
+    DS auto (default rule)         30.670 ms  1.96x vs f64
+    DS, DS kernel only             30.717 ms  1.96x vs f64
+    DS, emulation forced          296.791 ms  0.20x vs f64
+    emulation alone, auto          60.075 ms  1.00x vs f64
+    emulation alone, forced       294.128 ms  0.20x vs f64
+
+  n = 16384, m = 4096
+    native f64                   2194.112 ms  1.00x vs f64   [Gram 7.867, elementwise 14.055 (1% of whole), final 1903.935; 1 - matmuls/whole = 13%]
+    native f32                     23.911 ms  91.76x vs f64   [Gram 1.661, elementwise 3.442 (14% of whole), final 17.381; 1 - matmuls/whole = 20%]
+    DS auto (default rule)        339.186 ms  6.47x vs f64
+    DS, DS kernel only            491.157 ms  4.47x vs f64
+    DS, emulation forced          384.755 ms  5.70x vs f64
+    emulation alone, auto         339.290 ms  6.47x vs f64
+    emulation alone, forced       379.673 ms  5.78x vs f64
+
+[frozen] OK: Gaussian kernel: accuracy + paper pair (bench_gauss.py)
+
+######## [04:50:06 UTC] matmul backend sweep (bench_matmul_backends.py)
+f64 A @ B through JAX; median of 20 calls after 5 warm-up; err = relative Frobenius vs NumPy f64; mem = device memory in use after one call minus before
+       n                      native                  xla-cublas                          ds                         emu                   emu-eager                      cublas   best
+                    ms     err   mem            ms     err   mem            ms     err   mem            ms     err   mem            ms     err   mem            ms     err   mem
+     512     0.396 ms 7.2e-16     12MB     0.439 ms 7.2e-16     12MB     0.305 ms 2.7e-14      0MB     2.775 ms 5.4e-16     12MB     2.782 ms 5.4e-16     12MB     0.459 ms 7.2e-16     12MB   ds   xla-cublas/native 0.90x  ds/native 1.30x  emu/native 0.14x  emu-eager/native 0.14x  cublas/native 0.86x
+    1024     2.153 ms 1.1e-15     12MB     2.551 ms 1.1e-15     12MB     0.742 ms 3.8e-14      0MB     3.085 ms 5.4e-16     12MB     3.076 ms 5.4e-16     12MB     2.590 ms 1.1e-15     12MB   ds   xla-cublas/native 0.84x  ds/native 2.90x  emu/native 0.70x  emu-eager/native 0.70x  cublas/native 0.83x
+    1536     6.648 ms 1.4e-15     12MB     7.809 ms 9.5e-16     12MB     2.271 ms 4.7e-14      0MB     6.518 ms 5.5e-16     12MB     6.532 ms 5.5e-16     12MB     7.871 ms 9.5e-16     12MB   ds   xla-cublas/native 0.85x  ds/native 2.93x  emu/native 1.02x  emu-eager/native 1.02x  cublas/native 0.84x
+    2048    15.277 ms 1.6e-15     12MB    17.917 ms 1.6e-15     12MB     4.642 ms 5.4e-14      0MB    10.839 ms 5.5e-16     12MB    10.960 ms 5.5e-16     12MB    19.282 ms 1.6e-15     12MB   ds   xla-cublas/native 0.85x  ds/native 3.29x  emu/native 1.41x  emu-eager/native 1.39x  cublas/native 0.79x
+    3072    50.553 ms 1.9e-15     12MB    58.392 ms 1.9e-15     12MB    13.904 ms 6.6e-14      0MB    24.871 ms 5.5e-16     12MB    24.885 ms 5.5e-16     12MB    60.526 ms 1.9e-15     12MB   ds   xla-cublas/native 0.87x  ds/native 3.64x  emu/native 2.03x  emu-eager/native 2.03x  cublas/native 0.84x
+    4096   119.818 ms 2.2e-15     12MB   136.415 ms 2.2e-15     12MB    35.802 ms 7.7e-14      0MB    45.292 ms 5.6e-16     12MB    45.309 ms 5.6e-16     12MB   137.144 ms 2.2e-15     12MB   ds   xla-cublas/native 0.88x  ds/native 3.35x  emu/native 2.65x  emu-eager/native 2.64x  cublas/native 0.87x
+    8192   952.477 ms 3.1e-15     12MB  1083.997 ms 3.1e-15     12MB   315.408 ms 1.1e-13      0MB   204.514 ms 5.7e-16     12MB   204.924 ms 5.7e-16     12MB  1091.906 ms 3.1e-15     12MB   emu   xla-cublas/native 0.88x  ds/native 3.02x  emu/native 4.66x  emu-eager/native 4.65x  cublas/native 0.87x
+[frozen] OK: matmul backend sweep (bench_matmul_backends.py)
+
+######## [04:57:42 UTC] op counts (count_ds_ops.py)
+Per primitive: marginal StableHLO ops for one DS op on DS operands [of which bitcasts, free] / with the FMA stand-in
+  config                                      add              mul              div             sqrt              exp              log
+  old (veltkamp, no renorm)          20 [0] /   20     31 [0] /   14     29 [0] /   12     41 [0] /   24    267 [3] /  199    355 [7] /  253
+  default (mask, mul renorm)         23 [0] /   23     34 [4] /   17     29 [4] /   12     41 [4] /   24    267 [19] /  199    355 [31] /  253
+  default + add renorm               23 [0] /   23     34 [4] /   17     29 [4] /   12     41 [4] /   24    267 [19] /  199    355 [31] /  253
+
+Black-Scholes kernel (bench_fma_bound.count_ops): native / DS / DS+FMA*
+  old (veltkamp, no renorm)      {'native': 117, 'DS': 3094, 'DS+FMA*': 2057}
+  default (mask, mul renorm)     {'native': 117, 'DS': 3271, 'DS+FMA*': 2234}
+  default + add renorm           {'native': 117, 'DS': 3271, 'DS+FMA*': 2234}
+[frozen] OK: op counts (count_ds_ops.py)
+
+######## [04:57:54 UTC] FMA-cost stand-in (bench_fma_bound.py)
+============================================================================================
+  FMA upper bound — Black-Scholes, native f64 vs DS vs DS with FMA-cost products
+  warmup=5, reps=50, 3 independent runs per cell; median of run medians
+  DS+FMA* = DS_FAKE_FMA_TIMING=1: timing only, its results are deliberately wrong
+============================================================================================
+
+  StableHLO ops in the kernel:
+    native 117   ->   DS 3271   ->   DS+FMA* 2234
+
+         Batch      f64 ms       DS ms  DS+FMA* ms      f32 ms     f64/DS  f64/DS+FMA*  DS/DS+FMA*
+  ------------------------------------------------------------------------------------------
+     1,048,576       0.511       0.284       0.246       0.130      1.80x        2.07x       1.15x
+                spread: f64 ±1%  DS ±4%  DS+FMA* ±2%  f32 ±27%
+    16,777,216       6.052       5.057       4.475       0.800      1.20x        1.35x       1.13x
+                spread: f64 ±0%  DS ±1%  DS+FMA* ±2%  f32 ±20%
+    67,108,864      23.281      20.995      21.696       2.865      1.11x        1.07x       0.97x
+                spread: f64 ±0%  DS ±0%  DS+FMA* ±0%  f32 ±3%
+
+Notes:
+  f64/X > 1 means X is faster than native f64.
+  DS/DS+FMA* is the speedup a real FMA could give DS at most.
+  Spread: each time is the median of several independent runs; the ±% below is (max-min)/median.
+  If f64/DS+FMA* is below 1, an FMA in XLA cannot make DS beat native f64 here.
+[frozen] OK: FMA-cost stand-in (bench_fma_bound.py)
+
+[frozen] all passed (gate purif accuracy bs gauss emu fma)
+GPU monitor summary: /home/ubuntu/ds-experiment/results/NVIDIA-L40S_ip-172-31-20-132-1126-0417_gpulog.csv
+  samples      2755 total, 1381 under load (utilization > 50%), 2026/11/26 04:17:31.195 .. 2026/11/26 05:02:35.075
+  SM clock     min   1185.0  median   2040.0  max   2040.0 MHz (max 2520)
+  power        min     67.7  median    139.8  max    356.7 W (limit 350.00)
+  temperature  min     30.0  median     41.0  max     62.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 25
+    0x0000000000000000: 1356
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    64354 /usr/bin/python3: 1
+    45740 /usr/bin/python3: 1
+    45870 /usr/bin/python3: 1
+    63085 /usr/bin/python3: 1
+    56293 /usr/bin/python3: 1
+    41341 /usr/bin/python3: 1
+    3834 python3: 1
+    29865 /usr/bin/python3: 11
+    41605 /usr/bin/python3: 8
+    49098 /usr/bin/python3: 1
+    63157 /usr/bin/python3: 1
+    61542 /usr/bin/python3: 1
+    60859 /usr/bin/python3: 1
+    57764 /usr/bin/python3: 1
+    53268 /usr/bin/python3: 1
+    51905 [No data]: 1
+    60058 /usr/bin/python3: 1
+    56493 /usr/bin/python3: 1
+    45058 /usr/bin/python3: 1
+    21359 [No data]: 1
+    64003 /usr/bin/python3: 1
+    60723 /usr/bin/python3: 1
+    7995 /usr/bin/python3: 1
+    52920 [No data]: 1
+    11273 /usr/bin/python3: 1
+    11750 /usr/bin/python3: 1
+    49451 /usr/bin/python3: 1
+    60258 /usr/bin/python3: 1
+    47753 /usr/bin/python3: 2
+    42017 /usr/bin/python3: 1
+    57896 /usr/bin/python3: 1
+    62941 /usr/bin/python3: 1
+    61139 /usr/bin/python3: 10
+    48502 /usr/bin/python3: 1
+    47536 /usr/bin/python3: 1
+    40864 /usr/bin/python3: 1
+    8456 [No data]: 1
+    47404 /usr/bin/python3: 1
+    44439 /usr/bin/python3: 1
+    57227 /usr/bin/python3: 1
+    64492 /usr/bin/python3: 2
+    63931 /usr/bin/python3: 1
+    64564 /usr/bin/python3: 2
+    59257 /usr/bin/python3: 1
+    57429 /usr/bin/python3: 1
+    43719 /usr/bin/python3: 1
+    54485 /usr/bin/python3: 1
+    22270 /usr/bin/python3: 11
+    60388 /usr/bin/python3: 1
+    54413 /usr/bin/python3: 2
+    60995 /usr/bin/python3: 11
+    4247 python3: 3
+    55333 /usr/bin/python3: 1
+    65063 /usr/bin/python3: 1
+    48805 /usr/bin/python3: 4
+    48425 /usr/bin/python3: 2
+    48351 /usr/bin/python3: 4
+    59121 /usr/bin/python3: 1
+    53478 /usr/bin/python3: 1
+    58591 /usr/bin/python3: 1
+    52104 /usr/bin/python3: 1
+    61271 /usr/bin/python3: 2
+    60588 /usr/bin/python3: 1
+    47311 /usr/bin/python3: 1
+    28104 /usr/bin/python3: 11
+    55403 /usr/bin/python3: 1
+    64003 [No data]: 1
+    46816 /usr/bin/python3: 1
+    56963 /usr/bin/python3: 1
+    55054 /usr/bin/python3: 1
+    52469 /usr/bin/python3: 1
+    54978 /usr/bin/python3: 2
+    42417 /usr/bin/python3: 1
+    64636 /usr/bin/python3: 2
+    37787 /usr/bin/python3: 11
+    44373 /usr/bin/python3: 1
+    64708 /usr/bin/python3: 1
+    46479 /usr/bin/python3: 1
+    10080 /usr/bin/python3: 1
+    56160 /usr/bin/python3: 1
+    49025 /usr/bin/python3: 3
+    42830 /usr/bin/python3: 1
+    57699 /usr/bin/python3: 1
+    48043 /usr/bin/python3: 2
+    43917 /usr/bin/python3: 1
+    10472 /usr/bin/python3: 1
+    53990 /usr/bin/python3: 1
+    43118 /usr/bin/python3: 1
+    40783 /usr/bin/python3: 11
+    59393 /usr/bin/python3: 1
+    55473 /usr/bin/python3: 1
+    61677 /usr/bin/python3: 6
+    54695 /usr/bin/python3: 2
+    59523 /usr/bin/python3: 1
+    57028 /usr/bin/python3: 1
+    21739 /usr/bin/python3: 1
+    59653 /usr/bin/python3: 1
+    43319 [No data]: 1
+    5857 python3: 1
+    52372 /usr/bin/python3: 1
+    20887 /usr/bin/python3: 1
+    49648 /usr/bin/python3: 1
+    45464 /usr/bin/python3: 1
+    20435 /usr/bin/python3: 1
+    64423 /usr/bin/python3: 1
+    54272 /usr/bin/python3: 2
+    53628 /usr/bin/python3: 1
+    54344 /usr/bin/python3: 1
+    48951 /usr/bin/python3: 5
+    48187 /usr/bin/python3: 2
+    49380 /usr/bin/python3: 1
+    53849 /usr/bin/python3: 2
+    58656 /usr/bin/python3: 1
+    58320 /usr/bin/python3: 1
+    47680 /usr/bin/python3: 2
+    54767 /usr/bin/python3: 1
+    61677 [No data]: 1
+    48732 /usr/bin/python3: 4
+    40638 /usr/bin/python3: 11
+    19159 [No data]: 1
+    42621 /usr/bin/python3: 1
+    62797 /usr/bin/python3: 1
+    39633 /usr/bin/python3: 11
+    55613 /usr/bin/python3: 36
+    54837 /usr/bin/python3: 2
+    46006 /usr/bin/python3: 1
+    64780 /usr/bin/python3: 2
+    55743 /usr/bin/python3: 1
+    53058 /usr/bin/python3: 1
+    42216 /usr/bin/python3: 1
+    35711 /usr/bin/python3: 11
+    63298 /usr/bin/python3: 1
+    41818 /usr/bin/python3: 1
+    63643 /usr/bin/python3: 1
+    47114 /usr/bin/python3: 1
+    10785 /usr/bin/python3: 1
+    61206 /usr/bin/python3: 4
+    59923 /usr/bin/python3: 1
+    58786 /usr/bin/python3: 1
+    55813 /usr/bin/python3: 1
+    52848 /usr/bin/python3: 1
+    44114 /usr/bin/python3: 1
+    63715 /usr/bin/python3: 1
+    48878 /usr/bin/python3: 12
+    47826 /usr/bin/python3: 2
+    61070 /usr/bin/python3: 6
+    48649 /usr/bin/python3: 11
+    64708 [No data]: 1
+    61406 /usr/bin/python3: 1
+    53921 /usr/bin/python3: 1
+    56095 /usr/bin/python3: 1
+    60193 /usr/bin/python3: 2
+    56023 /usr/bin/python3: 1
+    62869 /usr/bin/python3: 1
+    58185 /usr/bin/python3: 1
+    54909 /usr/bin/python3: 1
+    49171 /usr/bin/python3: 1
+    47607 /usr/bin/python3: 2
+    43520 /usr/bin/python3: 1
+    20222 /usr/bin/python3: 1
+    64852 /usr/bin/python3: 1
+    47211 /usr/bin/python3: 1
+    60323 /usr/bin/python3: 2
+    64924 /usr/bin/python3: 1
+    63787 /usr/bin/python3: 1
+    54131 /usr/bin/python3: 2
+    55883 /usr/bin/python3: 2
+    41211 /usr/bin/python3: 1
+    63859 /usr/bin/python3: 1
+    63013 /usr/bin/python3: 1
+    9233 /usr/bin/python3: 1
+    7331 /usr/bin/python3: 1
+    59458 /usr/bin/python3: 1
+    54203 /usr/bin/python3: 1
+    52301 /usr/bin/python3: 1
+    61745 [No data]: 1
+    53708 /usr/bin/python3: 1
+    55953 /usr/bin/python3: 2
+    49311 /usr/bin/python3: 1
+    46346 /usr/bin/python3: 1
+    54554 /usr/bin/python3: 1
+    44574 /usr/bin/python3: 1
+    40712 /usr/bin/python3: 11
+    59788 /usr/bin/python3: 1
+    55678 /usr/bin/python3: 5
+    64282 /usr/bin/python3: 1
+    48114 /usr/bin/python3: 2
+    18777 /usr/bin/python3: 1
+    41475 /usr/bin/python3: 1
+Job finished: Thu Nov 26 05:03:14 UTC 2026 (exit 0)

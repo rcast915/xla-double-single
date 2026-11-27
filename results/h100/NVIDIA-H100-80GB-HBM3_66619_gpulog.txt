@@ -1,0 +1,18 @@
+GPU monitor summary: <repo>/results/NVIDIA-H100-80GB-HBM3_66619_gpulog.csv
+  samples      82 total, 26 under load (utilization > 50%), 2026/11/25 15:19:57.620 .. 2026/11/25 15:20:51.816
+  SM clock     min   1845.0  median   1980.0  max   1980.0 MHz (max 1980)
+  power        min    246.2  median    370.6  max    516.8 W (limit 700.00)
+  temperature  min     37.0  median     45.0  max     53.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 2
+    0x0000000000000000: 24
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    2055788 /usr/bin/python3: 1
+    2053863 /usr/bin/python3: 1
+    2053680 /usr/bin/python3: 1
+    2053550 /usr/bin/python3: 1
+    2053120 /usr/bin/python3: 1
+    2052944 /usr/bin/python3: 1
+    2056019 /usr/bin/python3: 4

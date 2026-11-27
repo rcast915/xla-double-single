@@ -1,0 +1,26 @@
+GPU monitor summary: /home/ubuntu/ds-experiment/results/NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2342_gpulog.csv
+  samples      287 total, 184 under load (utilization > 50%), 2026/11/26 23:42:56.422 .. 2026/11/26 23:47:38.971
+  SM clock     min   2347.0  median   2362.0  max   2422.0 MHz (max 2430)
+  power        min     93.2  median    217.2  max    585.0 W (limit 600.00)
+  temperature  min     24.0  median     38.0  max     58.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 7
+    0x0000000000000000: 177
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    90247 [No data]: 1
+    90028 /usr/bin/python3: 1
+    90686 [No data]: 1
+    90612 /usr/bin/python3: 13
+    90466 /usr/bin/python3: 2
+    89884 /usr/bin/python3: 5
+    90759 /usr/bin/python3: 2
+    90101 /usr/bin/python3: 4
+    90320 /usr/bin/python3: 1
+    89955 /usr/bin/python3: 1
+    90539 /usr/bin/python3: 3
+    90832 /usr/bin/python3: 2
+    90686 /usr/bin/python3: 3
+    90391 /usr/bin/python3: 13
+    90174 /usr/bin/python3: 2
