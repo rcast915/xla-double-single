@@ -9,7 +9,8 @@ PJRT proxy plugin, so the user's program does not change.
 
 Every number in the paper comes from the frozen build described in
 [FREEZE.md](FREEZE.md) (tag `pasc27-freeze2`, development commit `5e1a866`).
-The code here is that commit's code, byte for byte; see
+The code here is that commit's code, byte for byte apart from the license
+line in two table headers; see
 [What this artifact contains](#what-this-artifact-contains).
 
 ## Layout
@@ -26,6 +27,8 @@ The code here is that commit's code, byte for byte; see
 | `submit_apptainer.sh` | runs a job script in the container on any Slurm cluster with Apptainer |
 | `submit_blackwell.sh` | the same, directly on a GPU server without Slurm (used on the Blackwell and L40S hosts) |
 | `tests/` | tests, benchmarks and diagnostics; `tests/run_*.sh` are the job scripts |
+| `ported_library/double-single-libm/` | Dr. Christoph Lauter's double-single exp/log library (UTEP, MIT License): C sources, tables, Sollya script and tests; the pass's exp and log are ported from it |
+| `LICENSE` | MIT License for the repository |
 | `experiments/` | `no_composite.patch`: the one-line change used for the no-composite experiment (not part of the frozen build) |
 | `results/` | the measured results the paper quotes, one folder per system |
 
@@ -156,8 +159,18 @@ Added after the tag. These scripts only measure; they don't change the pass:
 `tests/run_ops_binned.sh`, `tests/run_probe_emu.sh`,
 `tests/run_purif_eager.sh` and `tests/run_xla_emu_frozen.sh`.
 
-Changed: comment lines with site-specific account names became
-placeholders; `build_docker.sh` changes to the submit directory instead of a
+Added: Dr. Christoph Lauter's double-single exp/log library
+(double-single-libm, UTEP) in `ported_library/double-single-libm/`: the C
+sources `exp.c` and `log.c`, their headers and tables, the Sollya script
+`log.sol`, and two test programs. The pass's exp and log are ported from it,
+and `stablehlo_pass/libmds/` holds the same two tables. The library is not
+built by the artifact; it is included as the reference for those ports.
+
+Changed: the copyright headers of the double-single-libm files (including
+the two tables in `stablehlo_pass/libmds/`) now state the MIT License in
+place of "All rights reserved", with UTEP's and Dr. Lauter's agreement; a
+comment-only change, so the compiled pass is unchanged. Comment lines with
+site-specific account names became placeholders; `build_docker.sh` changes to the submit directory instead of a
 hard-coded path; `FREEZE.md` records the final gate status of each system.
 
 Left out: early prototypes, development notes, development-only scripts, and
@@ -175,9 +188,12 @@ measurements from earlier code versions.
 
 ## Third-party code and licensing
 
-- `stablehlo_pass/libmds/` (exp/log tables) and the exp/log algorithms in the
-  pass are ported from double-single-libm (UTEP; contributor Christoph
-  Lauter).
+- The repository is released under the MIT License ([LICENSE](LICENSE)).
+- `ported_library/double-single-libm/` is double-single-libm (Copyright 2026
+  University of Texas at El Paso; contributor Christoph Lauter), released
+  under the MIT License with the agreement of UTEP and Dr. Lauter.
+  `stablehlo_pass/libmds/` (exp/log tables) and the exp/log algorithms in the
+  pass are ported from it.
 - The DS divide and sqrt sequences follow double-single-lib (MIT License,
   © 2015 Adrian Sampson).
 - `pjrt_plugin/third_party/xla/` holds a PJRT C API header from OpenXLA
