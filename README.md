@@ -194,7 +194,8 @@ measurements from earlier code versions.
   under the MIT License with the agreement of UTEP and Dr. Lauter.
   `stablehlo_pass/libmds/` (exp/log tables) and the exp/log algorithms in the
   pass are ported from it.
-- The DS divide and sqrt sequences follow double-single-lib (MIT License,
-  © 2015 Adrian Sampson).
+- The DS divide, sqrt, negate, abs and compare in the pass are ported from
+  double-single-lib, also by Christoph Lauter (UTEP), released with the same
+  agreement.
 - `pjrt_plugin/third_party/xla/` holds a PJRT C API header from OpenXLA
   (Apache License 2.0).

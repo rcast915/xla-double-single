@@ -2,8 +2,10 @@ MIT License
 
 Copyright (c) 2026 Ray Castaneda
 Copyright (c) 2026 University of Texas at El Paso, College of Engineering,
-Department of Computer Science (double-single-libm, contributor Christoph
-Lauter: ported_library/double-single-libm/ and stablehlo_pass/libmds/)
+Department of Computer Science (contributor Christoph Lauter):
+double-single-libm (ported_library/double-single-libm/, stablehlo_pass/libmds/,
+and the exp/log algorithms in the pass) and double-single-lib (the divide,
+sqrt, negate, abs and compare algorithms in the pass)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -25,5 +27,3 @@ SOFTWARE.
 
 Third-party code under other licenses keeps its own terms:
   pjrt_plugin/third_party/xla/   OpenXLA PJRT C API header, Apache License 2.0
-The DS divide and sqrt sequences follow double-single-lib (MIT License,
-Copyright (c) 2015 Adrian Sampson).
