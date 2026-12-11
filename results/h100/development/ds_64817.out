@@ -1,0 +1,1892 @@
+Container runtime : singularity (singularity-ce version 4.4.1-1.el9)
+Project dir       : <repo>
+Scratch           : /tmp/ds-64817 (1.7T free)
+Node              : hopper001.utep.edu
+=== [1/3] Pulling image ===
+=== [2/3] Building writable sandbox ===
+=== [3/3] Running setup, tests and benchmarks inside container ===
+commit: 196e81c
+GPU      : NVIDIA H100 80GB HBM3
+Date     : 2026-11-21T16:38:15-07:00
+Host     : hopper001.utep.edu
+Commit   : 196e81ccc4b9
+Driver   : 595.71.05
+CUDA     : 13.0 (toolkit in container)
+Python   : 3.12.3
+JAX      : jax 0.12.1, jaxlib 0.12.1
+NumPy    : 2.5.5
+cuBLAS   : 13.10.1.6 (pip wheel used by JAX)
+cuDNN    : 9.28.1.4
+Image    : docker://rcast915/ds-experiment:cuda13, pulled 2026-11-21, sif sha256 f07e39a2e7577c97...
+
+
+######## setup: ds_setup.sh
+[variants] OK: setup: ds_setup.sh
+
+######## build: mlir-ds-opt
+[variants] OK: build: mlir-ds-opt
+
+######## native f32 divide and sqrt vs correctly rounded
+device: NVIDIA H100 80GB HBM3, 1,048,576 pairs per case
+divide a / b:
+  |a|,|b| in [2^-10, 2^10)                     differ from correctly rounded:  311,923  (29.747%)  ulp histogram {0: 736653, 1: 310945, 2: 978}  [reference == NumPy f32: True]
+  a in [2^110,2^127], b in [1,2^10)            differ from correctly rounded:  312,485  (29.801%)  ulp histogram {0: 736091, 1: 311564, 2: 921}  [reference == NumPy f32: True]
+  a in [1,2^20), b in [2^-100,2^-90)           differ from correctly rounded:  312,496  (29.802%)  ulp histogram {0: 736080, 1: 311557, 2: 939}  [reference == NumPy f32: True]
+  a in [2^110,2^127], b in [2^117,2^127]       differ from correctly rounded:  311,868  (29.742%)  ulp histogram {0: 736708, 1: 310888, 2: 980}  [reference == NumPy f32: True]
+sqrt(a):
+  a in [2^-20, 2^20)                           differ from correctly rounded:  176,906  (16.871%)  ulp histogram {0: 871670, 1: 176906}  [reference == NumPy f32: True]
+  a in [2^-126, 2^-100)                        differ from correctly rounded:  177,434  (16.921%)  ulp histogram {0: 871142, 1: 177434}  [reference == NumPy f32: True]
+  a in [2^100, 2^127)                          differ from correctly rounded:  176,289  (16.812%)  ulp histogram {0: 872287, 1: 176289}  [reference == NumPy f32: True]
+[variants] OK: native f32 divide and sqrt vs correctly rounded
+
+######## math functions: transformed or fallback, and their precision
+fn        DS err   f64 err   f32 err          strict  unsupported ops (DS_WARN_UNSUPPORTED)  |  composites  |  ops in the lowered program
+erf     2.08e-14  2.17e-16  2.22e-07              ok  -  |  -  |  chlo.erf mhlo.num_partitions mhlo.num_replicas
+erfc         ERR  6.49e-16  3.45e-07          exit 1  -  |  -  |  
+log1p   2.21e-16  2.21e-16  7.58e-08    aborted (-6)  stablehlo.log_plus_one  |  -  |  mhlo.num_partitions mhlo.num_replicas log_plus_one
+expm1   2.20e-16  2.20e-16  9.41e-08    aborted (-6)  stablehlo.exponential_minus_one  |  -  |  mhlo.num_partitions mhlo.num_replicas exponential_minus_one
+tanh    3.97e-16  3.97e-16  2.64e-07    aborted (-6)  stablehlo.tanh  |  -  |  mhlo.num_partitions mhlo.num_replicas tanh
+sin     2.20e-16  2.20e-16  1.08e-07    aborted (-6)  stablehlo.sine  |  -  |  mhlo.num_partitions mhlo.num_replicas sine
+cos     2.22e-16  2.22e-16  1.01e-07    aborted (-6)  stablehlo.cosine  |  -  |  mhlo.num_partitions mhlo.num_replicas cosine
+pow     2.22e-16  2.22e-16  1.55e-07    aborted (-6)  stablehlo.power  |  -  |  mhlo.num_partitions mhlo.num_replicas broadcast_in_dim constant power
+rsqrt   2.22e-16  2.22e-16  1.11e-07    aborted (-6)  stablehlo.rsqrt  |  -  |  mhlo.num_partitions mhlo.num_replicas rsqrt
+exp     1.23e-14  2.20e-16  1.24e-07              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas exponential
+log     1.51e-12  2.15e-16  7.52e-08              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas log
+sqrt    7.22e-15  0.00e+00  9.08e-08              ok  -  |  -  |  mhlo.num_partitions mhlo.num_replicas sqrt
+[variants] OK: math functions: transformed or fallback, and their precision
+
+######## range test [DS_SPLIT=veltkamp DS_MUL_RENORM=0]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  FAIL  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err inf < 1 ulp (f32 output)
+         12812 non-finite
+  FAIL  mul: same, operands swapped: all finite, max rel err inf < 1 ulp (f32 output)
+         12812 non-finite
+  FAIL  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 1 ulp (f32 output)
+         3 non-finite
+  FAIL  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err inf < 1 ulp (f32 output)
+         7071 non-finite
+  FAIL  div: quotient in [2^90, 2^120]: all finite, max rel err inf < 1 ulp (f32 output)
+         797 non-finite
+  FAIL  div: |b| in [2^117, 2^127]: all finite, max rel err inf < 1 ulp (f32 output)
+         20000 non-finite
+
+6 FAILED:
+  - mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err inf < 1 ulp (f32 output)
+  - mul: same, operands swapped: all finite, max rel err inf < 1 ulp (f32 output)
+  - mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 1 ulp (f32 output)
+  - div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err inf < 1 ulp (f32 output)
+  - div: quotient in [2^90, 2^120]: all finite, max rel err inf < 1 ulp (f32 output)
+  - div: |b| in [2^117, 2^127]: all finite, max rel err inf < 1 ulp (f32 output)
+[variants] FAILED (exit 1): range test [DS_SPLIT=veltkamp DS_MUL_RENORM=0]
+
+######## range test, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=0]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  FAIL  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err inf < 2^-40 (pair)
+         12812 non-finite
+  FAIL  mul: same, operands swapped: all finite, max rel err inf < 2^-40 (pair)
+         12812 non-finite
+  FAIL  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 2^-40 (pair)
+         3 non-finite
+  FAIL  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err inf < 2^-40 (pair)
+         7071 non-finite
+  FAIL  div: quotient in [2^90, 2^120]: all finite, max rel err inf < 2^-40 (pair)
+         797 non-finite
+  FAIL  div: |b| in [2^117, 2^127]: all finite, max rel err inf < 2^-40 (pair)
+         20000 non-finite
+
+6 FAILED:
+  - mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err inf < 2^-40 (pair)
+  - mul: same, operands swapped: all finite, max rel err inf < 2^-40 (pair)
+  - mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 2^-40 (pair)
+  - div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err inf < 2^-40 (pair)
+  - div: quotient in [2^90, 2^120]: all finite, max rel err inf < 2^-40 (pair)
+  - div: |b| in [2^117, 2^127]: all finite, max rel err inf < 2^-40 (pair)
+[variants] FAILED (exit 1): range test, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=0]
+
+######## range test [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  FAIL  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err inf < 1 ulp (f32 output)
+         12812 non-finite
+  FAIL  mul: same, operands swapped: all finite, max rel err inf < 1 ulp (f32 output)
+         12812 non-finite
+  FAIL  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 1 ulp (f32 output)
+         3 non-finite
+  FAIL  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err inf < 1 ulp (f32 output)
+         7071 non-finite
+  FAIL  div: quotient in [2^90, 2^120]: all finite, max rel err inf < 1 ulp (f32 output)
+         797 non-finite
+  FAIL  div: |b| in [2^117, 2^127]: all finite, max rel err inf < 1 ulp (f32 output)
+         20000 non-finite
+
+6 FAILED:
+  - mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err inf < 1 ulp (f32 output)
+  - mul: same, operands swapped: all finite, max rel err inf < 1 ulp (f32 output)
+  - mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 1 ulp (f32 output)
+  - div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err inf < 1 ulp (f32 output)
+  - div: quotient in [2^90, 2^120]: all finite, max rel err inf < 1 ulp (f32 output)
+  - div: |b| in [2^117, 2^127]: all finite, max rel err inf < 1 ulp (f32 output)
+[variants] FAILED (exit 1): range test [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## range test, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  FAIL  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err inf < 2^-40 (pair)
+         12812 non-finite
+  FAIL  mul: same, operands swapped: all finite, max rel err inf < 2^-40 (pair)
+         12812 non-finite
+  FAIL  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 2^-40 (pair)
+         3 non-finite
+  FAIL  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err inf < 2^-40 (pair)
+         7071 non-finite
+  FAIL  div: quotient in [2^90, 2^120]: all finite, max rel err inf < 2^-40 (pair)
+         797 non-finite
+  FAIL  div: |b| in [2^117, 2^127]: all finite, max rel err inf < 2^-40 (pair)
+         20000 non-finite
+
+6 FAILED:
+  - mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err inf < 2^-40 (pair)
+  - mul: same, operands swapped: all finite, max rel err inf < 2^-40 (pair)
+  - mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 2^-40 (pair)
+  - div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err inf < 2^-40 (pair)
+  - div: quotient in [2^90, 2^120]: all finite, max rel err inf < 2^-40 (pair)
+  - div: |b| in [2^117, 2^127]: all finite, max rel err inf < 2^-40 (pair)
+[variants] FAILED (exit 1): range test, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## range test [DS_SPLIT=scaled DS_MUL_RENORM=0]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: same, operands swapped: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  FAIL  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 1 ulp (f32 output)
+         3 non-finite
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 5.89e-08 < 1 ulp (f32 output)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 5.91e-08 < 1 ulp (f32 output)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 5.93e-08 < 1 ulp (f32 output)
+
+1 FAILED:
+  - mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 1 ulp (f32 output)
+[variants] FAILED (exit 1): range test [DS_SPLIT=scaled DS_MUL_RENORM=0]
+
+######## range test, pairs [DS_SPLIT=scaled DS_MUL_RENORM=0]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  mul: same, operands swapped: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  FAIL  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 2^-40 (pair)
+         3 non-finite
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 1.49e-14 < 2^-40 (pair)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 1.82e-14 < 2^-40 (pair)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 1.92e-14 < 2^-40 (pair)
+
+1 FAILED:
+  - mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 2^-40 (pair)
+[variants] FAILED (exit 1): range test, pairs [DS_SPLIT=scaled DS_MUL_RENORM=0]
+
+######## range test [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: same, operands swapped: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  FAIL  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 1 ulp (f32 output)
+         3 non-finite
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 5.89e-08 < 1 ulp (f32 output)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 5.91e-08 < 1 ulp (f32 output)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 5.93e-08 < 1 ulp (f32 output)
+
+1 FAILED:
+  - mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 1 ulp (f32 output)
+[variants] FAILED (exit 1): range test [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## range test, pairs [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  mul: same, operands swapped: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  FAIL  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 2^-40 (pair)
+         3 non-finite
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 1.49e-14 < 2^-40 (pair)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 1.82e-14 < 2^-40 (pair)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 1.92e-14 < 2^-40 (pair)
+
+1 FAILED:
+  - mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err inf < 2^-40 (pair)
+[variants] FAILED (exit 1): range test, pairs [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## range test [DS_SPLIT=mask DS_MUL_RENORM=0]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: same, operands swapped: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err 5.92e-08 < 1 ulp (f32 output)
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 5.89e-08 < 1 ulp (f32 output)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 5.91e-08 < 1 ulp (f32 output)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 5.93e-08 < 1 ulp (f32 output)
+
+All range tests passed.
+[variants] OK: range test [DS_SPLIT=mask DS_MUL_RENORM=0]
+
+######## range test, pairs [DS_SPLIT=mask DS_MUL_RENORM=0]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  mul: same, operands swapped: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 1.49e-14 < 2^-40 (pair)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 1.82e-14 < 2^-40 (pair)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 1.92e-14 < 2^-40 (pair)
+
+All range tests passed.
+[variants] OK: range test, pairs [DS_SPLIT=mask DS_MUL_RENORM=0]
+
+######## range test [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: same, operands swapped: all finite, max rel err 5.94e-08 < 1 ulp (f32 output)
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err 5.92e-08 < 1 ulp (f32 output)
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 5.89e-08 < 1 ulp (f32 output)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 5.91e-08 < 1 ulp (f32 output)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 5.93e-08 < 1 ulp (f32 output)
+
+All range tests passed.
+[variants] OK: range test [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## range test, pairs [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+[Section 1: NumPy Reference]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: same, operands swapped: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: 20000 cases, all finite, max rel err 0.00e+00 < 2^-40
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  div: quotient in [2^90, 2^120]: 20000 cases, all finite, max rel err 1.76e-15 < 2^-40
+  PASS  div: |b| in [2^117, 2^127]: 20000 cases, all finite, max rel err 1.77e-15 < 2^-40
+  PASS  old Veltkamp split of 1e35 is non-finite (regression guard)
+  PASS  mask split of 1e35 is exact, 12-bit halves
+
+[Section 3: GPU Numerical]
+
+  PASS  mul: |a| in [2^110, 2^127], |b| < 1: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  mul: same, operands swapped: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  mul: |a*b| in [FLT_MAX/4, FLT_MAX]: all finite, max rel err 0.00e+00 < 2^-40 (pair)
+  PASS  div: |a| in [2^110, 2^127], |b| in [1, 2^10): all finite, max rel err 1.49e-14 < 2^-40 (pair)
+  PASS  div: quotient in [2^90, 2^120]: all finite, max rel err 1.82e-14 < 2^-40 (pair)
+  PASS  div: |b| in [2^117, 2^127]: all finite, max rel err 1.92e-14 < 2^-40 (pair)
+
+All range tests passed.
+[variants] OK: range test, pairs [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_ds_divide.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+============================================================
+  DS Divide — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  div: 6.0/3.0 (lo=0 both sides) == 2.0 exactly
+  PASS  div: 1.0/3.0 within DS bound (rel_err=8.327e-16)
+  PASS  div: 7.0/2.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 1000000000000000.0/1e-15 within DS bound (rel_err=1.126e-15)
+  PASS  div: 1e-15/1000000000000000.0 within DS bound (rel_err=7.006e-16)
+  PASS  div: 123456.789/0.00012345 within DS bound (rel_err=0.000e+00)
+  PASS  div: 3.141592653589793/2.718281828459045 within DS bound (rel_err=1.921e-16)
+  PASS  div: 1.0000001/0.9999999 within DS bound (rel_err=0.000e+00)
+  PASS  div: divisor with real lo -- within DS bound (rel_err=3.191e-15)
+  PASS  div: divisor's lo channel is actually used (not silently dropped)
+  PASS  div: DS result closer to truth than dropping the lo channel would be
+  PASS  div: 1/0 -> NaN (algorithm's own 0*inf indeterminate form, not a clean IEEE +inf)
+  PASS  div: NaN/2 -> NaN
+
+[Section 2: MLIR Structural]
+
+  PASS  divide: pass exits cleanly
+  PASS  divide: expands to 2 stablehlo.divide ops (got 2)
+  PASS  divide: multiply ops present for two_prod (got 12)
+  PASS  divide: subtract ops present (got 12)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 3.491e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14], f32_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition (a*a)/(b+c): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  div by zero through plugin: NaN (algorithm's own 0*inf indeterminate form)
+  PASS  NaN/2 through plugin: NaN
+
+All DS divide tests passed.
+[variants] OK: test_ds_divide.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## test_ds_sqrt.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+============================================================
+  DS Sqrt — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  sqrt: sqrt(4.0) (lo=0) == 2.0 exactly
+  PASS  sqrt: sqrt(1.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(2.0) within DS bound (rel_err=4.710e-16)
+  PASS  sqrt: sqrt(3.0) within DS bound (rel_err=1.282e-15)
+  PASS  sqrt: sqrt(100.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(0.25) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(10000000000.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(1e-10) within DS bound (rel_err=1.355e-15)
+  PASS  sqrt: sqrt(3.141592653589793) within DS bound (rel_err=3.758e-16)
+  PASS  sqrt: sqrt(1.0000001) within DS bound (rel_err=1.776e-15)
+  PASS  sqrt: sqrt(123456.789) within DS bound (rel_err=1.618e-16)
+  PASS  sqrt: DS result closer to truth than dropping the lo channel would be
+  PASS  sqrt: sqrt(-4) -> NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt: sqrt(0) -> NaN (algorithm's own 0/0 from the scalar-div step, not a clean zero)
+
+[Section 2: MLIR Structural]
+
+  PASS  sqrt: pass exits cleanly
+  PASS  sqrt: exactly 1 stablehlo.sqrt op survives (got 1)
+  PASS  sqrt: expands to 2 stablehlo.divide ops via emitDsDivByScalar (got 2)
+  PASS  sqrt: multiply ops present (two_prod inside emitDsDivByScalar + the two 0.5x scalings) (got 13)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 5.960e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08], f32_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition sqrt(a*a+b*b): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  sqrt(-4) through plugin: NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt(0) through plugin: NaN (algorithm's own 0/0 from the scalar-div step)
+
+All DS sqrt tests passed.
+[variants] OK: test_ds_sqrt.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## test_ds_exp_log.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+============================================================
+  DS Exp / Log — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  exp: exp(0) == 1 exactly
+  PASS  exp: x in [-1.0, 1.0] within DS bound (worst rel_err=1.310e-14)
+  PASS  exp: x in [-20.0, 20.0] within DS bound (worst rel_err=3.337e-14)
+  PASS  exp: x in [-60.0, 80.0] within DS bound (worst rel_err=1.172e-13)
+  PASS  exp: exp(NaN) -> NaN
+  PASS  exp: exp(+Inf) -> +Inf
+  PASS  exp: exp(-Inf) -> 0
+  PASS  exp: exp(89) overflows to +Inf
+  PASS  exp: exp(-104) underflows to 0
+  PASS  log: log(1) == 0 exactly
+  PASS  log: x in [2, 1e6] within DS bound (worst rel_err=4.784e-15)
+  PASS  log: x in [0.5, 2] within DS bound (worst rel_err=1.355e-12)
+  PASS  log: x log-uniform in [1e-30, 1e30] within DS bound (worst rel_err=2.000e-13)
+  PASS  log: x subnormal within DS bound (worst rel_err=4.894e-15)
+  PASS  log: log(NaN) -> NaN
+  PASS  log: log(+Inf) -> +Inf
+  PASS  log: log(-1) -> NaN
+  PASS  log: log(0) -> -Inf
+  PASS  log(exp(x)) == x to DS accuracy (worst abs err=1.137e-13)
+
+[Section 2: MLIR Structural]
+
+  PASS  exp (vector): pass exits cleanly
+  PASS  exp (vector): no native stablehlo.exponential survives (got 0)
+  PASS  exp (vector): 2 table gathers, hi and lo (got 2)
+  PASS  log (vector): pass exits cleanly
+  PASS  log (vector): no native stablehlo.log survives (got 0)
+  PASS  log (vector): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (scalar): pass exits cleanly
+  PASS  exp (scalar): no native stablehlo.exponential survives (got 0)
+  PASS  exp (scalar): 2 table gathers, hi and lo (got 2)
+  PASS  log (scalar): pass exits cleanly
+  PASS  log (scalar): no native stablehlo.log survives (got 0)
+  PASS  log (scalar): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (matrix): pass exits cleanly
+  PASS  exp (matrix): no native stablehlo.exponential survives (got 0)
+  PASS  exp (matrix): 2 table gathers, hi and lo (got 2)
+  PASS  log (matrix): pass exits cleanly
+  PASS  log (matrix): no native stablehlo.log survives (got 0)
+  PASS  log (matrix): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+
+[Section 3: GPU Numerical]
+
+  PASS  exp unit accuracy: max rel err 5.879e-08 < 2.384e-07
+  PASS  log unit accuracy: max rel err 5.858e-08 < 2.384e-07
+  PASS  exp: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  log: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it]
+  PASS  composition exp(a)*exp(-a) - 1: max |err| 1.421e-14 < 1e-10 (f32: ~1e-7)
+  PASS  composition log(exp(a)) - a: max |err| 2.842e-14 < 1e-10 (f32: ~1e-6)
+  PASS  exp specials: NaN, +Inf, 0, +Inf (overflow), 0 (underflow), 1
+  PASS  log specials: NaN, +Inf, NaN, NaN (negative), -Inf (zero), 0
+
+All DS exp/log tests passed.
+[variants] OK: test_ds_exp_log.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## test_dot_product.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+============================================================
+  Dot Product — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: dot([1,2,3],[4,5,6]) == 32.0
+  PASS  catastrophic cancellation: DS recovers tiny value
+  PASS  NaN propagation: dot with NaN element → NaN
+  PASS  Inf propagation: dot with Inf element → Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  subnormal inputs: DS error ≤ f32 error
+  PASS  mixed subnormal/normal: result is finite
+  PASS  zero vector: dot(0, b) == 0
+  PASS  self-dot (sum of squares): DS error ≤ f32 error
+  PASS  ill-conditioned sum: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  dot_general expands to 4 sub-matmuls (got 4)
+  PASS  multiply ops present for two_prod (got 14)
+  PASS  subtract ops present for two_sum (got 17)
+  PASS  plain dot_general also expands to 4 sub-matmuls (got 4)
+  PASS  jnp.sum expands to 1 DS reduce op (got 1)
+
+[Section 3: GPU Numerical]
+
+  PASS  cancellation (x+y)-x: DS recovers at least one component
+  PASS  sq_dot n=10000: DS error (2.980e-06) ≤ f32 error (7.164e-05)
+  PASS  triplet sum n=3333: DS error (0.000e+00) < f32 error (3.333e+03)
+  PASS  NaN propagation through plugin: result is NaN
+  PASS  Inf propagation through plugin: result is Inf or NaN
+
+All dot product tests passed.
+[variants] OK: test_dot_product.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## test_matmul.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+============================================================
+  Matrix Multiply — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: DS error ≤ f32 error on random 4×8 @ 8×4
+  PASS  identity: DS(A @ I) matches f64 exactly
+  PASS  cancellation pattern: DS error ≤ f32 error
+  PASS  NaN propagation: NaN in A row → that output row is NaN
+  PASS  Inf propagation: Inf in A → corresponding output is Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  ill-conditioned 1×n @ n×1: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  (A*A)@B: dot_general expands to 4 sub-matmuls (got 4)
+  PASS  (A*A)@B: multiply ops for two_prod (got 14)
+  PASS  (A*A)@B: add ops for two_sum (got 14)
+  PASS  plain A@B: also expands to 4 sub-matmuls (got 4)
+  PASS  (A@B)+C: dot_general expands and add chains (dots=4, subs=16)
+
+[Section 3: GPU Numerical]
+
+  PASS  (A*A)@ones n=10000: DS error (4.649e-06) ≤ f32 error (7.164e-05)
+  PASS  standalone A@B: DS result is numerically valid (finite, non-zero)
+         (note) standalone matmul: ds_err=0.000e+00, f32_err=0.000e+00 — no improvement expected (lo=0)
+  PASS  NaN propagation through matmul plugin: row 0 contains NaN
+  PASS  (A*A)@B 256×256 HIGHEST precision: DS error (3.131e-06) ≤ f32 (5.484e-06)
+
+All matmul tests passed.
+[variants] OK: test_matmul.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## test_f64_ds.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+============================================================
+  Float64 → DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference — f64 split]
+
+  PASS  f64 split: hi + lo reconstructs x  (rel err < 2^-46)
+  PASS  DS add of f64-split values ≈ native f64 add  (rel err < 2^-46)
+  PASS  DS sum n=1000: DS error (7.276e-12) ≤ f32 error (0.000e+00)
+  PASS  cancellation (x+y)-x, x=1e8, y=1e-2: DS recovers y (err < 1e-3)
+  PASS  cancellation: DS much better than naive f32
+
+[Section 2: MLIR Structural — f64 inputs]
+
+  PASS  input MLIR has f64 ops  (JAX_ENABLE_X64 active)
+  PASS  f64 add: pass exits cleanly
+  PASS  f64 add → DS: stablehlo.convert present (got 6, expected ≥ 4)
+  PASS  f64 add → DS: subtract ops for two_sum (got 14, expected ≥ 4)
+  PASS  f64 sum: pass exits cleanly
+  PASS  f64 sum → 1 DS reduce op (got 1)
+  PASS  f64 matmul: pass exits cleanly
+  PASS  f64 matmul (default) → 1 native f64 dot_general (got 1, f64-typed 1)
+  PASS  f64 (A*A)@B (default) → DS multiply feeds 1 native f64 dot (dots 1, f64 multiplies left 0)
+  PASS  f64 matmul with the DS kernel registered → 1 custom_call @ds_gemm, no dot_general (calls 1, dots 0)
+  PASS  f64 (A*A)@B with the DS kernel → DS multiply feeds the kernel call (calls 1)
+  PASS  batched f64 matmul with the DS kernel → falls back to native f64 (no kernel call)
+  PASS  (x*x).astype(f64) + 1: no untransformed ops (got 0)
+  PASS  jnp.where(c >= 0.5, 2P, P): no untransformed ops (got 0)
+  PASS  f64 matmul with DS_F32_MATMUL=1 → 4 f32 sub-matmuls (got 4)
+
+[Section 3: GPU Numerical — f64 inputs via DS plugin]
+
+  PASS  f64 cancellation: DS-f32 recovers y  (max rel err < 0.01)
+  PASS  f64 cancellation: DS better than naive f32
+  PASS  f64 sum n=10000: DS error (1.705e-12) ≤ f32 error (1.221e-04)
+  PASS  f64 (A*A)@B through plugin [DS kernel]: f64-accurate (rel err 1.96e-14 < 1e-12)
+  PASS  (x*x).astype(f64) on f32 x through plugin: exact (DS pair kept across convert)
+  PASS  NaN propagation through plugin (f64 input): result is NaN
+
+All f64 DS tests passed.
+[variants] OK: test_f64_ds.py [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## test_ds_divide.py, pairs [DS_SPLIT=scaled DS_MUL_RENORM=1]
+============================================================
+  DS Divide — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  div: 6.0/3.0 (lo=0 both sides) == 2.0 exactly
+  PASS  div: 1.0/3.0 within DS bound (rel_err=8.327e-16)
+  PASS  div: 7.0/2.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 1000000000000000.0/1e-15 within DS bound (rel_err=1.126e-15)
+  PASS  div: 1e-15/1000000000000000.0 within DS bound (rel_err=7.006e-16)
+  PASS  div: 123456.789/0.00012345 within DS bound (rel_err=0.000e+00)
+  PASS  div: 3.141592653589793/2.718281828459045 within DS bound (rel_err=1.921e-16)
+  PASS  div: 1.0000001/0.9999999 within DS bound (rel_err=0.000e+00)
+  PASS  div: divisor with real lo -- within DS bound (rel_err=3.191e-15)
+  PASS  div: divisor's lo channel is actually used (not silently dropped)
+  PASS  div: DS result closer to truth than dropping the lo channel would be
+  PASS  div: 1/0 -> NaN (algorithm's own 0*inf indeterminate form, not a clean IEEE +inf)
+  PASS  div: NaN/2 -> NaN
+
+[Section 2: MLIR Structural]
+
+  PASS  divide: pass exits cleanly
+  PASS  divide: expands to 2 stablehlo.divide ops (got 2)
+  PASS  divide: multiply ops present for two_prod (got 12)
+  PASS  divide: subtract ops present (got 12)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 3.491e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14], f32_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  PASS  pair-accuracy: internal (hi+lo in f64) matches truth closely
+  PASS  composition (a*a)/(b+c): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  div by zero through plugin: NaN (algorithm's own 0*inf indeterminate form)
+  PASS  NaN/2 through plugin: NaN
+
+All DS divide tests passed.
+[variants] OK: test_ds_divide.py, pairs [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## test_ds_sqrt.py, pairs [DS_SPLIT=scaled DS_MUL_RENORM=1]
+============================================================
+  DS Sqrt — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  sqrt: sqrt(4.0) (lo=0) == 2.0 exactly
+  PASS  sqrt: sqrt(1.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(2.0) within DS bound (rel_err=4.710e-16)
+  PASS  sqrt: sqrt(3.0) within DS bound (rel_err=1.282e-15)
+  PASS  sqrt: sqrt(100.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(0.25) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(10000000000.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(1e-10) within DS bound (rel_err=1.355e-15)
+  PASS  sqrt: sqrt(3.141592653589793) within DS bound (rel_err=3.758e-16)
+  PASS  sqrt: sqrt(1.0000001) within DS bound (rel_err=1.776e-15)
+  PASS  sqrt: sqrt(123456.789) within DS bound (rel_err=1.618e-16)
+  PASS  sqrt: DS result closer to truth than dropping the lo channel would be
+  PASS  sqrt: sqrt(-4) -> NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt: sqrt(0) -> NaN (algorithm's own 0/0 from the scalar-div step, not a clean zero)
+
+[Section 2: MLIR Structural]
+
+  PASS  sqrt: pass exits cleanly
+  PASS  sqrt: exactly 1 stablehlo.sqrt op survives (got 1)
+  PASS  sqrt: expands to 2 stablehlo.divide ops via emitDsDivByScalar (got 2)
+  PASS  sqrt: multiply ops present (two_prod inside emitDsDivByScalar + the two 0.5x scalings) (got 13)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 5.960e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08], f32_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  PASS  pair-accuracy: internal (hi+lo in f64) matches truth closely
+  PASS  composition sqrt(a*a+b*b): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  sqrt(-4) through plugin: NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt(0) through plugin: NaN (algorithm's own 0/0 from the scalar-div step)
+
+All DS sqrt tests passed.
+[variants] OK: test_ds_sqrt.py, pairs [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## test_ds_exp_log.py, pairs [DS_SPLIT=scaled DS_MUL_RENORM=1]
+============================================================
+  DS Exp / Log — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  exp: exp(0) == 1 exactly
+  PASS  exp: x in [-1.0, 1.0] within DS bound (worst rel_err=1.310e-14)
+  PASS  exp: x in [-20.0, 20.0] within DS bound (worst rel_err=3.337e-14)
+  PASS  exp: x in [-60.0, 80.0] within DS bound (worst rel_err=1.172e-13)
+  PASS  exp: exp(NaN) -> NaN
+  PASS  exp: exp(+Inf) -> +Inf
+  PASS  exp: exp(-Inf) -> 0
+  PASS  exp: exp(89) overflows to +Inf
+  PASS  exp: exp(-104) underflows to 0
+  PASS  log: log(1) == 0 exactly
+  PASS  log: x in [2, 1e6] within DS bound (worst rel_err=4.784e-15)
+  PASS  log: x in [0.5, 2] within DS bound (worst rel_err=1.355e-12)
+  PASS  log: x log-uniform in [1e-30, 1e30] within DS bound (worst rel_err=2.000e-13)
+  PASS  log: x subnormal within DS bound (worst rel_err=4.894e-15)
+  PASS  log: log(NaN) -> NaN
+  PASS  log: log(+Inf) -> +Inf
+  PASS  log: log(-1) -> NaN
+  PASS  log: log(0) -> -Inf
+  PASS  log(exp(x)) == x to DS accuracy (worst abs err=1.137e-13)
+
+[Section 2: MLIR Structural]
+
+  PASS  exp (vector): pass exits cleanly
+  PASS  exp (vector): no native stablehlo.exponential survives (got 0)
+  PASS  exp (vector): 2 table gathers, hi and lo (got 2)
+  PASS  log (vector): pass exits cleanly
+  PASS  log (vector): no native stablehlo.log survives (got 0)
+  PASS  log (vector): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (scalar): pass exits cleanly
+  PASS  exp (scalar): no native stablehlo.exponential survives (got 0)
+  PASS  exp (scalar): 2 table gathers, hi and lo (got 2)
+  PASS  log (scalar): pass exits cleanly
+  PASS  log (scalar): no native stablehlo.log survives (got 0)
+  PASS  log (scalar): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (matrix): pass exits cleanly
+  PASS  exp (matrix): no native stablehlo.exponential survives (got 0)
+  PASS  exp (matrix): 2 table gathers, hi and lo (got 2)
+  PASS  log (matrix): pass exits cleanly
+  PASS  log (matrix): no native stablehlo.log survives (got 0)
+  PASS  log (matrix): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+
+[Section 3: GPU Numerical]
+
+  PASS  exp unit accuracy: max rel err 5.879e-08 < 2.384e-07
+  PASS  log unit accuracy: max rel err 5.858e-08 < 2.384e-07
+  PASS  exp: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  log: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  exp pair accuracy: max rel err 1.168e-14 < 4.547e-13
+  PASS  log pair accuracy: max rel err 5.179e-15 < 1.455e-11
+  PASS  composition exp(a)*exp(-a) - 1: max |err| 1.421e-14 < 1e-10 (f32: ~1e-7)
+  PASS  composition log(exp(a)) - a: max |err| 2.842e-14 < 1e-10 (f32: ~1e-6)
+  PASS  exp specials: NaN, +Inf, 0, +Inf (overflow), 0 (underflow), 1
+  PASS  log specials: NaN, +Inf, NaN, NaN (negative), -Inf (zero), 0
+
+All DS exp/log tests passed.
+[variants] OK: test_ds_exp_log.py, pairs [DS_SPLIT=scaled DS_MUL_RENORM=1]
+
+######## test_ds_divide.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+============================================================
+  DS Divide — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  div: 6.0/3.0 (lo=0 both sides) == 2.0 exactly
+  PASS  div: 1.0/3.0 within DS bound (rel_err=8.327e-16)
+  PASS  div: 7.0/2.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 1000000000000000.0/1e-15 within DS bound (rel_err=1.126e-15)
+  PASS  div: 1e-15/1000000000000000.0 within DS bound (rel_err=7.006e-16)
+  PASS  div: 123456.789/0.00012345 within DS bound (rel_err=0.000e+00)
+  PASS  div: 3.141592653589793/2.718281828459045 within DS bound (rel_err=1.921e-16)
+  PASS  div: 1.0000001/0.9999999 within DS bound (rel_err=0.000e+00)
+  PASS  div: divisor with real lo -- within DS bound (rel_err=3.191e-15)
+  PASS  div: divisor's lo channel is actually used (not silently dropped)
+  PASS  div: DS result closer to truth than dropping the lo channel would be
+  PASS  div: 1/0 -> NaN (algorithm's own 0*inf indeterminate form, not a clean IEEE +inf)
+  PASS  div: NaN/2 -> NaN
+
+[Section 2: MLIR Structural]
+
+  PASS  divide: pass exits cleanly
+  PASS  divide: expands to 2 stablehlo.divide ops (got 2)
+  PASS  divide: multiply ops present for two_prod (got 6)
+  PASS  divide: subtract ops present (got 8)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 3.491e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14], f32_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition (a*a)/(b+c): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  div by zero through plugin: NaN (algorithm's own 0*inf indeterminate form)
+  PASS  NaN/2 through plugin: NaN
+
+All DS divide tests passed.
+[variants] OK: test_ds_divide.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_ds_sqrt.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+============================================================
+  DS Sqrt — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  sqrt: sqrt(4.0) (lo=0) == 2.0 exactly
+  PASS  sqrt: sqrt(1.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(2.0) within DS bound (rel_err=4.710e-16)
+  PASS  sqrt: sqrt(3.0) within DS bound (rel_err=1.282e-15)
+  PASS  sqrt: sqrt(100.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(0.25) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(10000000000.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(1e-10) within DS bound (rel_err=1.355e-15)
+  PASS  sqrt: sqrt(3.141592653589793) within DS bound (rel_err=3.758e-16)
+  PASS  sqrt: sqrt(1.0000001) within DS bound (rel_err=1.776e-15)
+  PASS  sqrt: sqrt(123456.789) within DS bound (rel_err=1.618e-16)
+  PASS  sqrt: DS result closer to truth than dropping the lo channel would be
+  PASS  sqrt: sqrt(-4) -> NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt: sqrt(0) -> NaN (algorithm's own 0/0 from the scalar-div step, not a clean zero)
+
+[Section 2: MLIR Structural]
+
+  PASS  sqrt: pass exits cleanly
+  PASS  sqrt: exactly 1 stablehlo.sqrt op survives (got 1)
+  PASS  sqrt: expands to 2 stablehlo.divide ops via emitDsDivByScalar (got 2)
+  PASS  sqrt: multiply ops present (two_prod inside emitDsDivByScalar + the two 0.5x scalings) (got 7)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 5.960e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08], f32_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition sqrt(a*a+b*b): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  sqrt(-4) through plugin: NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt(0) through plugin: NaN (algorithm's own 0/0 from the scalar-div step)
+
+All DS sqrt tests passed.
+[variants] OK: test_ds_sqrt.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_ds_exp_log.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+============================================================
+  DS Exp / Log — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  exp: exp(0) == 1 exactly
+  PASS  exp: x in [-1.0, 1.0] within DS bound (worst rel_err=1.310e-14)
+  PASS  exp: x in [-20.0, 20.0] within DS bound (worst rel_err=3.337e-14)
+  PASS  exp: x in [-60.0, 80.0] within DS bound (worst rel_err=1.172e-13)
+  PASS  exp: exp(NaN) -> NaN
+  PASS  exp: exp(+Inf) -> +Inf
+  PASS  exp: exp(-Inf) -> 0
+  PASS  exp: exp(89) overflows to +Inf
+  PASS  exp: exp(-104) underflows to 0
+  PASS  log: log(1) == 0 exactly
+  PASS  log: x in [2, 1e6] within DS bound (worst rel_err=4.784e-15)
+  PASS  log: x in [0.5, 2] within DS bound (worst rel_err=1.355e-12)
+  PASS  log: x log-uniform in [1e-30, 1e30] within DS bound (worst rel_err=2.000e-13)
+  PASS  log: x subnormal within DS bound (worst rel_err=4.894e-15)
+  PASS  log: log(NaN) -> NaN
+  PASS  log: log(+Inf) -> +Inf
+  PASS  log: log(-1) -> NaN
+  PASS  log: log(0) -> -Inf
+  PASS  log(exp(x)) == x to DS accuracy (worst abs err=1.137e-13)
+
+[Section 2: MLIR Structural]
+
+  PASS  exp (vector): pass exits cleanly
+  PASS  exp (vector): no native stablehlo.exponential survives (got 0)
+  PASS  exp (vector): 2 table gathers, hi and lo (got 2)
+  PASS  log (vector): pass exits cleanly
+  PASS  log (vector): no native stablehlo.log survives (got 0)
+  PASS  log (vector): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (scalar): pass exits cleanly
+  PASS  exp (scalar): no native stablehlo.exponential survives (got 0)
+  PASS  exp (scalar): 2 table gathers, hi and lo (got 2)
+  PASS  log (scalar): pass exits cleanly
+  PASS  log (scalar): no native stablehlo.log survives (got 0)
+  PASS  log (scalar): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (matrix): pass exits cleanly
+  PASS  exp (matrix): no native stablehlo.exponential survives (got 0)
+  PASS  exp (matrix): 2 table gathers, hi and lo (got 2)
+  PASS  log (matrix): pass exits cleanly
+  PASS  log (matrix): no native stablehlo.log survives (got 0)
+  PASS  log (matrix): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+
+[Section 3: GPU Numerical]
+
+  PASS  exp unit accuracy: max rel err 5.879e-08 < 2.384e-07
+  PASS  log unit accuracy: max rel err 5.858e-08 < 2.384e-07
+  PASS  exp: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  log: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it]
+  PASS  composition exp(a)*exp(-a) - 1: max |err| 1.421e-14 < 1e-10 (f32: ~1e-7)
+  PASS  composition log(exp(a)) - a: max |err| 2.842e-14 < 1e-10 (f32: ~1e-6)
+  PASS  exp specials: NaN, +Inf, 0, +Inf (overflow), 0 (underflow), 1
+  PASS  log specials: NaN, +Inf, NaN, NaN (negative), -Inf (zero), 0
+
+All DS exp/log tests passed.
+[variants] OK: test_ds_exp_log.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_dot_product.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+============================================================
+  Dot Product — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: dot([1,2,3],[4,5,6]) == 32.0
+  PASS  catastrophic cancellation: DS recovers tiny value
+  PASS  NaN propagation: dot with NaN element → NaN
+  PASS  Inf propagation: dot with Inf element → Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  subnormal inputs: DS error ≤ f32 error
+  PASS  mixed subnormal/normal: result is finite
+  PASS  zero vector: dot(0, b) == 0
+  PASS  self-dot (sum of squares): DS error ≤ f32 error
+  PASS  ill-conditioned sum: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  dot_general expands to 4 sub-matmuls (got 4)
+  PASS  multiply ops present for two_prod (got 8)
+  PASS  subtract ops present for two_sum (got 13)
+  PASS  plain dot_general also expands to 4 sub-matmuls (got 4)
+  PASS  jnp.sum expands to 1 DS reduce op (got 1)
+
+[Section 3: GPU Numerical]
+
+  PASS  cancellation (x+y)-x: DS recovers at least one component
+  PASS  sq_dot n=10000: DS error (4.649e-06) ≤ f32 error (7.164e-05)
+  PASS  triplet sum n=3333: DS error (0.000e+00) < f32 error (3.333e+03)
+  PASS  NaN propagation through plugin: result is NaN
+  PASS  Inf propagation through plugin: result is Inf or NaN
+
+All dot product tests passed.
+[variants] OK: test_dot_product.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_matmul.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+============================================================
+  Matrix Multiply — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: DS error ≤ f32 error on random 4×8 @ 8×4
+  PASS  identity: DS(A @ I) matches f64 exactly
+  PASS  cancellation pattern: DS error ≤ f32 error
+  PASS  NaN propagation: NaN in A row → that output row is NaN
+  PASS  Inf propagation: Inf in A → corresponding output is Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  ill-conditioned 1×n @ n×1: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  (A*A)@B: dot_general expands to 4 sub-matmuls (got 4)
+  PASS  (A*A)@B: multiply ops for two_prod (got 8)
+  PASS  (A*A)@B: add ops for two_sum (got 14)
+  PASS  plain A@B: also expands to 4 sub-matmuls (got 4)
+  PASS  (A@B)+C: dot_general expands and add chains (dots=4, subs=16)
+
+[Section 3: GPU Numerical]
+
+  PASS  (A*A)@ones n=10000: DS error (4.649e-06) ≤ f32 error (7.164e-05)
+  PASS  standalone A@B: DS result is numerically valid (finite, non-zero)
+         (note) standalone matmul: ds_err=0.000e+00, f32_err=0.000e+00 — no improvement expected (lo=0)
+  PASS  NaN propagation through matmul plugin: row 0 contains NaN
+  PASS  (A*A)@B 256×256 HIGHEST precision: DS error (3.117e-06) ≤ f32 (5.484e-06)
+
+All matmul tests passed.
+[variants] OK: test_matmul.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_f64_ds.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+============================================================
+  Float64 → DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference — f64 split]
+
+  PASS  f64 split: hi + lo reconstructs x  (rel err < 2^-46)
+  PASS  DS add of f64-split values ≈ native f64 add  (rel err < 2^-46)
+  PASS  DS sum n=1000: DS error (7.276e-12) ≤ f32 error (0.000e+00)
+  PASS  cancellation (x+y)-x, x=1e8, y=1e-2: DS recovers y (err < 1e-3)
+  PASS  cancellation: DS much better than naive f32
+
+[Section 2: MLIR Structural — f64 inputs]
+
+  PASS  input MLIR has f64 ops  (JAX_ENABLE_X64 active)
+  PASS  f64 add: pass exits cleanly
+  PASS  f64 add → DS: stablehlo.convert present (got 6, expected ≥ 4)
+  PASS  f64 add → DS: subtract ops for two_sum (got 14, expected ≥ 4)
+  PASS  f64 sum: pass exits cleanly
+  PASS  f64 sum → 1 DS reduce op (got 1)
+  PASS  f64 matmul: pass exits cleanly
+  PASS  f64 matmul (default) → 1 native f64 dot_general (got 1, f64-typed 1)
+  PASS  f64 (A*A)@B (default) → DS multiply feeds 1 native f64 dot (dots 1, f64 multiplies left 0)
+  PASS  f64 matmul with the DS kernel registered → 1 custom_call @ds_gemm, no dot_general (calls 1, dots 0)
+  PASS  f64 (A*A)@B with the DS kernel → DS multiply feeds the kernel call (calls 1)
+  PASS  batched f64 matmul with the DS kernel → falls back to native f64 (no kernel call)
+  PASS  (x*x).astype(f64) + 1: no untransformed ops (got 0)
+  PASS  jnp.where(c >= 0.5, 2P, P): no untransformed ops (got 0)
+  PASS  f64 matmul with DS_F32_MATMUL=1 → 4 f32 sub-matmuls (got 4)
+
+[Section 3: GPU Numerical — f64 inputs via DS plugin]
+
+  PASS  f64 cancellation: DS-f32 recovers y  (max rel err < 0.01)
+  PASS  f64 cancellation: DS better than naive f32
+  PASS  f64 sum n=10000: DS error (1.705e-12) ≤ f32 error (1.221e-04)
+  PASS  f64 (A*A)@B through plugin [DS kernel]: f64-accurate (rel err 1.96e-14 < 1e-12)
+  PASS  (x*x).astype(f64) on f32 x through plugin: exact (DS pair kept across convert)
+  PASS  NaN propagation through plugin (f64 input): result is NaN
+
+All f64 DS tests passed.
+[variants] OK: test_f64_ds.py [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_ds_divide.py, pairs [DS_SPLIT=mask DS_MUL_RENORM=1]
+============================================================
+  DS Divide — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  div: 6.0/3.0 (lo=0 both sides) == 2.0 exactly
+  PASS  div: 1.0/3.0 within DS bound (rel_err=8.327e-16)
+  PASS  div: 7.0/2.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 1000000000000000.0/1e-15 within DS bound (rel_err=1.126e-15)
+  PASS  div: 1e-15/1000000000000000.0 within DS bound (rel_err=7.006e-16)
+  PASS  div: 123456.789/0.00012345 within DS bound (rel_err=0.000e+00)
+  PASS  div: 3.141592653589793/2.718281828459045 within DS bound (rel_err=1.921e-16)
+  PASS  div: 1.0000001/0.9999999 within DS bound (rel_err=0.000e+00)
+  PASS  div: divisor with real lo -- within DS bound (rel_err=3.191e-15)
+  PASS  div: divisor's lo channel is actually used (not silently dropped)
+  PASS  div: DS result closer to truth than dropping the lo channel would be
+  PASS  div: 1/0 -> NaN (algorithm's own 0*inf indeterminate form, not a clean IEEE +inf)
+  PASS  div: NaN/2 -> NaN
+
+[Section 2: MLIR Structural]
+
+  PASS  divide: pass exits cleanly
+  PASS  divide: expands to 2 stablehlo.divide ops (got 2)
+  PASS  divide: multiply ops present for two_prod (got 6)
+  PASS  divide: subtract ops present (got 8)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 3.491e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14], f32_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  PASS  pair-accuracy: internal (hi+lo in f64) matches truth closely
+  PASS  composition (a*a)/(b+c): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  div by zero through plugin: NaN (algorithm's own 0*inf indeterminate form)
+  PASS  NaN/2 through plugin: NaN
+
+All DS divide tests passed.
+[variants] OK: test_ds_divide.py, pairs [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_ds_sqrt.py, pairs [DS_SPLIT=mask DS_MUL_RENORM=1]
+============================================================
+  DS Sqrt — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  sqrt: sqrt(4.0) (lo=0) == 2.0 exactly
+  PASS  sqrt: sqrt(1.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(2.0) within DS bound (rel_err=4.710e-16)
+  PASS  sqrt: sqrt(3.0) within DS bound (rel_err=1.282e-15)
+  PASS  sqrt: sqrt(100.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(0.25) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(10000000000.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(1e-10) within DS bound (rel_err=1.355e-15)
+  PASS  sqrt: sqrt(3.141592653589793) within DS bound (rel_err=3.758e-16)
+  PASS  sqrt: sqrt(1.0000001) within DS bound (rel_err=1.776e-15)
+  PASS  sqrt: sqrt(123456.789) within DS bound (rel_err=1.618e-16)
+  PASS  sqrt: DS result closer to truth than dropping the lo channel would be
+  PASS  sqrt: sqrt(-4) -> NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt: sqrt(0) -> NaN (algorithm's own 0/0 from the scalar-div step, not a clean zero)
+
+[Section 2: MLIR Structural]
+
+  PASS  sqrt: pass exits cleanly
+  PASS  sqrt: exactly 1 stablehlo.sqrt op survives (got 1)
+  PASS  sqrt: expands to 2 stablehlo.divide ops via emitDsDivByScalar (got 2)
+  PASS  sqrt: multiply ops present (two_prod inside emitDsDivByScalar + the two 0.5x scalings) (got 7)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 5.960e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08], f32_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  PASS  pair-accuracy: internal (hi+lo in f64) matches truth closely
+  PASS  composition sqrt(a*a+b*b): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  sqrt(-4) through plugin: NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt(0) through plugin: NaN (algorithm's own 0/0 from the scalar-div step)
+
+All DS sqrt tests passed.
+[variants] OK: test_ds_sqrt.py, pairs [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_ds_exp_log.py, pairs [DS_SPLIT=mask DS_MUL_RENORM=1]
+============================================================
+  DS Exp / Log — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  exp: exp(0) == 1 exactly
+  PASS  exp: x in [-1.0, 1.0] within DS bound (worst rel_err=1.310e-14)
+  PASS  exp: x in [-20.0, 20.0] within DS bound (worst rel_err=3.337e-14)
+  PASS  exp: x in [-60.0, 80.0] within DS bound (worst rel_err=1.172e-13)
+  PASS  exp: exp(NaN) -> NaN
+  PASS  exp: exp(+Inf) -> +Inf
+  PASS  exp: exp(-Inf) -> 0
+  PASS  exp: exp(89) overflows to +Inf
+  PASS  exp: exp(-104) underflows to 0
+  PASS  log: log(1) == 0 exactly
+  PASS  log: x in [2, 1e6] within DS bound (worst rel_err=4.784e-15)
+  PASS  log: x in [0.5, 2] within DS bound (worst rel_err=1.355e-12)
+  PASS  log: x log-uniform in [1e-30, 1e30] within DS bound (worst rel_err=2.000e-13)
+  PASS  log: x subnormal within DS bound (worst rel_err=4.894e-15)
+  PASS  log: log(NaN) -> NaN
+  PASS  log: log(+Inf) -> +Inf
+  PASS  log: log(-1) -> NaN
+  PASS  log: log(0) -> -Inf
+  PASS  log(exp(x)) == x to DS accuracy (worst abs err=1.137e-13)
+
+[Section 2: MLIR Structural]
+
+  PASS  exp (vector): pass exits cleanly
+  PASS  exp (vector): no native stablehlo.exponential survives (got 0)
+  PASS  exp (vector): 2 table gathers, hi and lo (got 2)
+  PASS  log (vector): pass exits cleanly
+  PASS  log (vector): no native stablehlo.log survives (got 0)
+  PASS  log (vector): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (scalar): pass exits cleanly
+  PASS  exp (scalar): no native stablehlo.exponential survives (got 0)
+  PASS  exp (scalar): 2 table gathers, hi and lo (got 2)
+  PASS  log (scalar): pass exits cleanly
+  PASS  log (scalar): no native stablehlo.log survives (got 0)
+  PASS  log (scalar): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (matrix): pass exits cleanly
+  PASS  exp (matrix): no native stablehlo.exponential survives (got 0)
+  PASS  exp (matrix): 2 table gathers, hi and lo (got 2)
+  PASS  log (matrix): pass exits cleanly
+  PASS  log (matrix): no native stablehlo.log survives (got 0)
+  PASS  log (matrix): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+
+[Section 3: GPU Numerical]
+
+  PASS  exp unit accuracy: max rel err 5.879e-08 < 2.384e-07
+  PASS  log unit accuracy: max rel err 5.858e-08 < 2.384e-07
+  PASS  exp: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  log: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  exp pair accuracy: max rel err 1.168e-14 < 4.547e-13
+  PASS  log pair accuracy: max rel err 5.179e-15 < 1.455e-11
+  PASS  composition exp(a)*exp(-a) - 1: max |err| 1.421e-14 < 1e-10 (f32: ~1e-7)
+  PASS  composition log(exp(a)) - a: max |err| 2.842e-14 < 1e-10 (f32: ~1e-6)
+  PASS  exp specials: NaN, +Inf, 0, +Inf (overflow), 0 (underflow), 1
+  PASS  log specials: NaN, +Inf, NaN, NaN (negative), -Inf (zero), 0
+
+All DS exp/log tests passed.
+[variants] OK: test_ds_exp_log.py, pairs [DS_SPLIT=mask DS_MUL_RENORM=1]
+
+######## test_ds_divide.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+============================================================
+  DS Divide — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  div: 6.0/3.0 (lo=0 both sides) == 2.0 exactly
+  PASS  div: 1.0/3.0 within DS bound (rel_err=8.327e-16)
+  PASS  div: 7.0/2.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 1000000000000000.0/1e-15 within DS bound (rel_err=1.126e-15)
+  PASS  div: 1e-15/1000000000000000.0 within DS bound (rel_err=7.006e-16)
+  PASS  div: 123456.789/0.00012345 within DS bound (rel_err=0.000e+00)
+  PASS  div: 3.141592653589793/2.718281828459045 within DS bound (rel_err=1.921e-16)
+  PASS  div: 1.0000001/0.9999999 within DS bound (rel_err=0.000e+00)
+  PASS  div: divisor with real lo -- within DS bound (rel_err=3.191e-15)
+  PASS  div: divisor's lo channel is actually used (not silently dropped)
+  PASS  div: DS result closer to truth than dropping the lo channel would be
+  PASS  div: 1/0 -> NaN (algorithm's own 0*inf indeterminate form, not a clean IEEE +inf)
+  PASS  div: NaN/2 -> NaN
+
+[Section 2: MLIR Structural]
+
+  PASS  divide: pass exits cleanly
+  PASS  divide: expands to 2 stablehlo.divide ops (got 2)
+  PASS  divide: multiply ops present for two_prod (got 8)
+  PASS  divide: subtract ops present (got 12)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 3.491e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14], f32_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition (a*a)/(b+c): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  div by zero through plugin: NaN (algorithm's own 0*inf indeterminate form)
+  PASS  NaN/2 through plugin: NaN
+
+All DS divide tests passed.
+[variants] OK: test_ds_divide.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## test_ds_sqrt.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+============================================================
+  DS Sqrt — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  sqrt: sqrt(4.0) (lo=0) == 2.0 exactly
+  PASS  sqrt: sqrt(1.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(2.0) within DS bound (rel_err=4.710e-16)
+  PASS  sqrt: sqrt(3.0) within DS bound (rel_err=1.282e-15)
+  PASS  sqrt: sqrt(100.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(0.25) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(10000000000.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(1e-10) within DS bound (rel_err=1.355e-15)
+  PASS  sqrt: sqrt(3.141592653589793) within DS bound (rel_err=3.758e-16)
+  PASS  sqrt: sqrt(1.0000001) within DS bound (rel_err=1.776e-15)
+  PASS  sqrt: sqrt(123456.789) within DS bound (rel_err=1.618e-16)
+  PASS  sqrt: DS result closer to truth than dropping the lo channel would be
+  PASS  sqrt: sqrt(-4) -> NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt: sqrt(0) -> NaN (algorithm's own 0/0 from the scalar-div step, not a clean zero)
+
+[Section 2: MLIR Structural]
+
+  PASS  sqrt: pass exits cleanly
+  PASS  sqrt: exactly 1 stablehlo.sqrt op survives (got 1)
+  PASS  sqrt: expands to 2 stablehlo.divide ops via emitDsDivByScalar (got 2)
+  PASS  sqrt: multiply ops present (two_prod inside emitDsDivByScalar + the two 0.5x scalings) (got 9)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 5.960e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08], f32_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition sqrt(a*a+b*b): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  sqrt(-4) through plugin: NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt(0) through plugin: NaN (algorithm's own 0/0 from the scalar-div step)
+
+All DS sqrt tests passed.
+[variants] OK: test_ds_sqrt.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## test_ds_exp_log.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+============================================================
+  DS Exp / Log — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  exp: exp(0) == 1 exactly
+  PASS  exp: x in [-1.0, 1.0] within DS bound (worst rel_err=1.310e-14)
+  PASS  exp: x in [-20.0, 20.0] within DS bound (worst rel_err=3.337e-14)
+  PASS  exp: x in [-60.0, 80.0] within DS bound (worst rel_err=1.172e-13)
+  PASS  exp: exp(NaN) -> NaN
+  PASS  exp: exp(+Inf) -> +Inf
+  PASS  exp: exp(-Inf) -> 0
+  PASS  exp: exp(89) overflows to +Inf
+  PASS  exp: exp(-104) underflows to 0
+  PASS  log: log(1) == 0 exactly
+  PASS  log: x in [2, 1e6] within DS bound (worst rel_err=4.784e-15)
+  PASS  log: x in [0.5, 2] within DS bound (worst rel_err=1.355e-12)
+  PASS  log: x log-uniform in [1e-30, 1e30] within DS bound (worst rel_err=2.000e-13)
+  PASS  log: x subnormal within DS bound (worst rel_err=4.894e-15)
+  PASS  log: log(NaN) -> NaN
+  PASS  log: log(+Inf) -> +Inf
+  PASS  log: log(-1) -> NaN
+  PASS  log: log(0) -> -Inf
+  PASS  log(exp(x)) == x to DS accuracy (worst abs err=1.137e-13)
+
+[Section 2: MLIR Structural]
+
+  PASS  exp (vector): pass exits cleanly
+  PASS  exp (vector): no native stablehlo.exponential survives (got 0)
+  PASS  exp (vector): 2 table gathers, hi and lo (got 2)
+  PASS  log (vector): pass exits cleanly
+  PASS  log (vector): no native stablehlo.log survives (got 0)
+  PASS  log (vector): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (scalar): pass exits cleanly
+  PASS  exp (scalar): no native stablehlo.exponential survives (got 0)
+  PASS  exp (scalar): 2 table gathers, hi and lo (got 2)
+  PASS  log (scalar): pass exits cleanly
+  PASS  log (scalar): no native stablehlo.log survives (got 0)
+  PASS  log (scalar): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (matrix): pass exits cleanly
+  PASS  exp (matrix): no native stablehlo.exponential survives (got 0)
+  PASS  exp (matrix): 2 table gathers, hi and lo (got 2)
+  PASS  log (matrix): pass exits cleanly
+  PASS  log (matrix): no native stablehlo.log survives (got 0)
+  PASS  log (matrix): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+
+[Section 3: GPU Numerical]
+
+  PASS  exp unit accuracy: max rel err 5.879e-08 < 2.384e-07
+  PASS  log unit accuracy: max rel err 5.858e-08 < 2.384e-07
+  PASS  exp: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  log: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it]
+  PASS  composition exp(a)*exp(-a) - 1: max |err| 1.421e-14 < 1e-10 (f32: ~1e-7)
+  PASS  composition log(exp(a)) - a: max |err| 2.842e-14 < 1e-10 (f32: ~1e-6)
+  PASS  exp specials: NaN, +Inf, 0, +Inf (overflow), 0 (underflow), 1
+  PASS  log specials: NaN, +Inf, NaN, NaN (negative), -Inf (zero), 0
+
+All DS exp/log tests passed.
+[variants] OK: test_ds_exp_log.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## test_dot_product.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+============================================================
+  Dot Product — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: dot([1,2,3],[4,5,6]) == 32.0
+  PASS  catastrophic cancellation: DS recovers tiny value
+  PASS  NaN propagation: dot with NaN element → NaN
+  PASS  Inf propagation: dot with Inf element → Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  subnormal inputs: DS error ≤ f32 error
+  PASS  mixed subnormal/normal: result is finite
+  PASS  zero vector: dot(0, b) == 0
+  PASS  self-dot (sum of squares): DS error ≤ f32 error
+  PASS  ill-conditioned sum: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  dot_general expands to 4 sub-matmuls (got 4)
+  PASS  multiply ops present for two_prod (got 10)
+  PASS  subtract ops present for two_sum (got 17)
+  PASS  plain dot_general also expands to 4 sub-matmuls (got 4)
+  PASS  jnp.sum expands to 1 DS reduce op (got 1)
+
+[Section 3: GPU Numerical]
+
+  PASS  cancellation (x+y)-x: DS recovers at least one component
+  PASS  sq_dot n=10000: DS error (4.649e-06) ≤ f32 error (7.164e-05)
+  PASS  triplet sum n=3333: DS error (0.000e+00) < f32 error (3.333e+03)
+  PASS  NaN propagation through plugin: result is NaN
+  PASS  Inf propagation through plugin: result is Inf or NaN
+
+All dot product tests passed.
+[variants] OK: test_dot_product.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## test_matmul.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+============================================================
+  Matrix Multiply — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: DS error ≤ f32 error on random 4×8 @ 8×4
+  PASS  identity: DS(A @ I) matches f64 exactly
+  PASS  cancellation pattern: DS error ≤ f32 error
+  PASS  NaN propagation: NaN in A row → that output row is NaN
+  PASS  Inf propagation: Inf in A → corresponding output is Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  ill-conditioned 1×n @ n×1: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  (A*A)@B: dot_general expands to 4 sub-matmuls (got 4)
+  PASS  (A*A)@B: multiply ops for two_prod (got 10)
+  PASS  (A*A)@B: add ops for two_sum (got 14)
+  PASS  plain A@B: also expands to 4 sub-matmuls (got 4)
+  PASS  (A@B)+C: dot_general expands and add chains (dots=4, subs=16)
+
+[Section 3: GPU Numerical]
+
+  PASS  (A*A)@ones n=10000: DS error (4.649e-06) ≤ f32 error (7.164e-05)
+  PASS  standalone A@B: DS result is numerically valid (finite, non-zero)
+         (note) standalone matmul: ds_err=0.000e+00, f32_err=0.000e+00 — no improvement expected (lo=0)
+  PASS  NaN propagation through matmul plugin: row 0 contains NaN
+  PASS  (A*A)@B 256×256 HIGHEST precision: DS error (3.117e-06) ≤ f32 (5.484e-06)
+
+All matmul tests passed.
+[variants] OK: test_matmul.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## test_f64_ds.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+============================================================
+  Float64 → DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference — f64 split]
+
+  PASS  f64 split: hi + lo reconstructs x  (rel err < 2^-46)
+  PASS  DS add of f64-split values ≈ native f64 add  (rel err < 2^-46)
+  PASS  DS sum n=1000: DS error (7.276e-12) ≤ f32 error (0.000e+00)
+  PASS  cancellation (x+y)-x, x=1e8, y=1e-2: DS recovers y (err < 1e-3)
+  PASS  cancellation: DS much better than naive f32
+
+[Section 2: MLIR Structural — f64 inputs]
+
+  PASS  input MLIR has f64 ops  (JAX_ENABLE_X64 active)
+  PASS  f64 add: pass exits cleanly
+  PASS  f64 add → DS: stablehlo.convert present (got 6, expected ≥ 4)
+  PASS  f64 add → DS: subtract ops for two_sum (got 14, expected ≥ 4)
+  PASS  f64 sum: pass exits cleanly
+  PASS  f64 sum → 1 DS reduce op (got 1)
+  PASS  f64 matmul: pass exits cleanly
+  PASS  f64 matmul (default) → 1 native f64 dot_general (got 1, f64-typed 1)
+  PASS  f64 (A*A)@B (default) → DS multiply feeds 1 native f64 dot (dots 1, f64 multiplies left 0)
+  PASS  f64 matmul with the DS kernel registered → 1 custom_call @ds_gemm, no dot_general (calls 1, dots 0)
+  PASS  f64 (A*A)@B with the DS kernel → DS multiply feeds the kernel call (calls 1)
+  PASS  batched f64 matmul with the DS kernel → falls back to native f64 (no kernel call)
+  PASS  (x*x).astype(f64) + 1: no untransformed ops (got 0)
+  PASS  jnp.where(c >= 0.5, 2P, P): no untransformed ops (got 0)
+  PASS  f64 matmul with DS_F32_MATMUL=1 → 4 f32 sub-matmuls (got 4)
+
+[Section 3: GPU Numerical — f64 inputs via DS plugin]
+
+  PASS  f64 cancellation: DS-f32 recovers y  (max rel err < 0.01)
+  PASS  f64 cancellation: DS better than naive f32
+  PASS  f64 sum n=10000: DS error (1.705e-12) ≤ f32 error (1.221e-04)
+  PASS  f64 (A*A)@B through plugin [DS kernel]: f64-accurate (rel err 1.96e-14 < 1e-12)
+  PASS  (x*x).astype(f64) on f32 x through plugin: exact (DS pair kept across convert)
+  PASS  NaN propagation through plugin (f64 input): result is NaN
+
+All f64 DS tests passed.
+[variants] OK: test_f64_ds.py [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## test_ds_divide.py, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+============================================================
+  DS Divide — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  div: 6.0/3.0 (lo=0 both sides) == 2.0 exactly
+  PASS  div: 1.0/3.0 within DS bound (rel_err=8.327e-16)
+  PASS  div: 7.0/2.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 1000000000000000.0/1e-15 within DS bound (rel_err=1.126e-15)
+  PASS  div: 1e-15/1000000000000000.0 within DS bound (rel_err=7.006e-16)
+  PASS  div: 123456.789/0.00012345 within DS bound (rel_err=0.000e+00)
+  PASS  div: 3.141592653589793/2.718281828459045 within DS bound (rel_err=1.921e-16)
+  PASS  div: 1.0000001/0.9999999 within DS bound (rel_err=0.000e+00)
+  PASS  div: divisor with real lo -- within DS bound (rel_err=3.191e-15)
+  PASS  div: divisor's lo channel is actually used (not silently dropped)
+  PASS  div: DS result closer to truth than dropping the lo channel would be
+  PASS  div: 1/0 -> NaN (algorithm's own 0*inf indeterminate form, not a clean IEEE +inf)
+  PASS  div: NaN/2 -> NaN
+
+[Section 2: MLIR Structural]
+
+  PASS  divide: pass exits cleanly
+  PASS  divide: expands to 2 stablehlo.divide ops (got 2)
+  PASS  divide: multiply ops present for two_prod (got 8)
+  PASS  divide: subtract ops present (got 12)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 3.491e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14], f32_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  PASS  pair-accuracy: internal (hi+lo in f64) matches truth closely
+  PASS  composition (a*a)/(b+c): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  div by zero through plugin: NaN (algorithm's own 0*inf indeterminate form)
+  PASS  NaN/2 through plugin: NaN
+
+All DS divide tests passed.
+[variants] OK: test_ds_divide.py, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## test_ds_sqrt.py, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+============================================================
+  DS Sqrt — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  sqrt: sqrt(4.0) (lo=0) == 2.0 exactly
+  PASS  sqrt: sqrt(1.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(2.0) within DS bound (rel_err=4.710e-16)
+  PASS  sqrt: sqrt(3.0) within DS bound (rel_err=1.282e-15)
+  PASS  sqrt: sqrt(100.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(0.25) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(10000000000.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(1e-10) within DS bound (rel_err=1.355e-15)
+  PASS  sqrt: sqrt(3.141592653589793) within DS bound (rel_err=3.758e-16)
+  PASS  sqrt: sqrt(1.0000001) within DS bound (rel_err=1.776e-15)
+  PASS  sqrt: sqrt(123456.789) within DS bound (rel_err=1.618e-16)
+  PASS  sqrt: DS result closer to truth than dropping the lo channel would be
+  PASS  sqrt: sqrt(-4) -> NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt: sqrt(0) -> NaN (algorithm's own 0/0 from the scalar-div step, not a clean zero)
+
+[Section 2: MLIR Structural]
+
+  PASS  sqrt: pass exits cleanly
+  PASS  sqrt: exactly 1 stablehlo.sqrt op survives (got 1)
+  PASS  sqrt: expands to 2 stablehlo.divide ops via emitDsDivByScalar (got 2)
+  PASS  sqrt: multiply ops present (two_prod inside emitDsDivByScalar + the two 0.5x scalings) (got 9)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 5.960e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08], f32_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  PASS  pair-accuracy: internal (hi+lo in f64) matches truth closely
+  PASS  composition sqrt(a*a+b*b): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  sqrt(-4) through plugin: NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt(0) through plugin: NaN (algorithm's own 0/0 from the scalar-div step)
+
+All DS sqrt tests passed.
+[variants] OK: test_ds_sqrt.py, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## test_ds_exp_log.py, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+============================================================
+  DS Exp / Log — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  exp: exp(0) == 1 exactly
+  PASS  exp: x in [-1.0, 1.0] within DS bound (worst rel_err=1.310e-14)
+  PASS  exp: x in [-20.0, 20.0] within DS bound (worst rel_err=3.337e-14)
+  PASS  exp: x in [-60.0, 80.0] within DS bound (worst rel_err=1.172e-13)
+  PASS  exp: exp(NaN) -> NaN
+  PASS  exp: exp(+Inf) -> +Inf
+  PASS  exp: exp(-Inf) -> 0
+  PASS  exp: exp(89) overflows to +Inf
+  PASS  exp: exp(-104) underflows to 0
+  PASS  log: log(1) == 0 exactly
+  PASS  log: x in [2, 1e6] within DS bound (worst rel_err=4.784e-15)
+  PASS  log: x in [0.5, 2] within DS bound (worst rel_err=1.355e-12)
+  PASS  log: x log-uniform in [1e-30, 1e30] within DS bound (worst rel_err=2.000e-13)
+  PASS  log: x subnormal within DS bound (worst rel_err=4.894e-15)
+  PASS  log: log(NaN) -> NaN
+  PASS  log: log(+Inf) -> +Inf
+  PASS  log: log(-1) -> NaN
+  PASS  log: log(0) -> -Inf
+  PASS  log(exp(x)) == x to DS accuracy (worst abs err=1.137e-13)
+
+[Section 2: MLIR Structural]
+
+  PASS  exp (vector): pass exits cleanly
+  PASS  exp (vector): no native stablehlo.exponential survives (got 0)
+  PASS  exp (vector): 2 table gathers, hi and lo (got 2)
+  PASS  log (vector): pass exits cleanly
+  PASS  log (vector): no native stablehlo.log survives (got 0)
+  PASS  log (vector): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (scalar): pass exits cleanly
+  PASS  exp (scalar): no native stablehlo.exponential survives (got 0)
+  PASS  exp (scalar): 2 table gathers, hi and lo (got 2)
+  PASS  log (scalar): pass exits cleanly
+  PASS  log (scalar): no native stablehlo.log survives (got 0)
+  PASS  log (scalar): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (matrix): pass exits cleanly
+  PASS  exp (matrix): no native stablehlo.exponential survives (got 0)
+  PASS  exp (matrix): 2 table gathers, hi and lo (got 2)
+  PASS  log (matrix): pass exits cleanly
+  PASS  log (matrix): no native stablehlo.log survives (got 0)
+  PASS  log (matrix): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+
+[Section 3: GPU Numerical]
+
+  PASS  exp unit accuracy: max rel err 5.879e-08 < 2.384e-07
+  PASS  log unit accuracy: max rel err 5.858e-08 < 2.384e-07
+  PASS  exp: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  log: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  exp pair accuracy: max rel err 1.168e-14 < 4.547e-13
+  PASS  log pair accuracy: max rel err 5.179e-15 < 1.455e-11
+  PASS  composition exp(a)*exp(-a) - 1: max |err| 1.421e-14 < 1e-10 (f32: ~1e-7)
+  PASS  composition log(exp(a)) - a: max |err| 2.842e-14 < 1e-10 (f32: ~1e-6)
+  PASS  exp specials: NaN, +Inf, 0, +Inf (overflow), 0 (underflow), 1
+  PASS  log specials: NaN, +Inf, NaN, NaN (negative), -Inf (zero), 0
+
+All DS exp/log tests passed.
+[variants] OK: test_ds_exp_log.py, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+
+######## Black-Scholes variants: HLO traffic and timing
+Variants:
+  veltkamp         DS_SPLIT=veltkamp DS_MUL_RENORM=0
+  mask             DS_SPLIT=mask DS_MUL_RENORM=0
+  scaled           DS_SPLIT=scaled DS_MUL_RENORM=0
+  veltkamp+renorm  DS_SPLIT=veltkamp DS_MUL_RENORM=1
+  mask+renorm      DS_SPLIT=mask DS_MUL_RENORM=1
+  scaled+renorm    DS_SPLIT=scaled DS_MUL_RENORM=1
+
+Optimized HLO, Black-Scholes 16M (one compile per variant):
+  variant          kernels  B/option  DS rel err
+  veltkamp               3     196.0    3.58e-10
+  mask                   3     172.0    3.58e-10
+  scaled                 3     180.0    3.58e-10
+  veltkamp+renorm        3     220.0    2.58e-10
+  mask+renorm            3     212.0    2.58e-10
+  scaled+renorm          3     204.0    2.58e-10
+
+Timing: warmup=5, reps=30 per measurement, 5 rounds, variant order rotated each round (ms)
+  round       batch       veltkamp           mask         scaled veltkamp+renorm    mask+renorm  scaled+renorm        f64
+      1   1,048,576          0.230          0.217          0.239          0.237          0.223          0.238      0.091
+      1  16,777,216          2.223          2.094          2.237          2.346          2.224          2.385      0.375
+      1  67,108,864          8.641          8.056          8.511          9.504          8.537          9.366      1.280
+      2   1,048,576          0.225          0.218          0.232          0.240          0.221          0.235      0.098
+      2  16,777,216          2.209          2.086          2.230          2.344          2.259          2.384      0.378
+      2  67,108,864          8.665          8.089          8.553          9.567          8.560          9.329      1.288
+      3   1,048,576          0.225          0.219          0.231          0.240          0.220          0.245      0.099
+      3  16,777,216          2.220          2.098          2.234          2.344          2.233          2.360      0.372
+      3  67,108,864          8.776          8.061          8.538          9.603          8.531          9.237      1.288
+      4   1,048,576          0.224          0.215          0.244          0.236          0.221          0.242      0.087
+      4  16,777,216          2.225          2.085          2.223          2.340          2.246          2.374      0.375
+      4  67,108,864          8.787          8.106          8.578          9.580          8.583          9.370      1.282
+      5   1,048,576          0.218          0.222          0.232          0.237          0.222          0.239      0.090
+      5  16,777,216          2.223          2.094          2.236          2.343          2.251          2.388      0.380
+      5  67,108,864          8.763          8.111          8.578          9.697          8.569          9.258      1.280
+
+Summary: median over rounds [min, max] ms; ratio is to 'veltkamp'; f64/DS is the speedup over native f64
+  batch 1,048,576   (f64 0.091 ms [0.087, 0.099])
+    veltkamp            0.225 [0.218, 0.230]   x1.000 vs veltkamp   f64/DS 0.41x   196 B/option
+    mask                0.218 [0.215, 0.222]   x0.972 vs veltkamp   f64/DS 0.42x   172 B/option
+    scaled              0.232 [0.231, 0.244]   x1.033 vs veltkamp   f64/DS 0.39x   180 B/option
+    veltkamp+renorm     0.237 [0.236, 0.240]   x1.057 vs veltkamp   f64/DS 0.38x   220 B/option
+    mask+renorm         0.221 [0.220, 0.223]   x0.984 vs veltkamp   f64/DS 0.41x   212 B/option
+    scaled+renorm       0.239 [0.235, 0.245]   x1.065 vs veltkamp   f64/DS 0.38x   204 B/option
+  batch 16,777,216   (f64 0.375 ms [0.372, 0.380])
+    veltkamp            2.223 [2.209, 2.225]   x1.000 vs veltkamp   f64/DS 0.17x   196 B/option
+    mask                2.094 [2.085, 2.098]   x0.942 vs veltkamp   f64/DS 0.18x   172 B/option
+    scaled              2.234 [2.223, 2.237]   x1.005 vs veltkamp   f64/DS 0.17x   180 B/option
+    veltkamp+renorm     2.344 [2.340, 2.346]   x1.055 vs veltkamp   f64/DS 0.16x   220 B/option
+    mask+renorm         2.246 [2.224, 2.259]   x1.011 vs veltkamp   f64/DS 0.17x   212 B/option
+    scaled+renorm       2.384 [2.360, 2.388]   x1.073 vs veltkamp   f64/DS 0.16x   204 B/option
+  batch 67,108,864   (f64 1.282 ms [1.280, 1.288])
+    veltkamp            8.763 [8.641, 8.787]   x1.000 vs veltkamp   f64/DS 0.15x   196 B/option
+    mask                8.089 [8.056, 8.111]   x0.923 vs veltkamp   f64/DS 0.16x   172 B/option
+    scaled              8.553 [8.511, 8.578]   x0.976 vs veltkamp   f64/DS 0.15x   180 B/option
+    veltkamp+renorm     9.580 [9.504, 9.697]   x1.093 vs veltkamp   f64/DS 0.13x   220 B/option
+    mask+renorm         8.560 [8.531, 8.583]   x0.977 vs veltkamp   f64/DS 0.15x   212 B/option
+    scaled+renorm       9.329 [9.237, 9.370]   x1.065 vs veltkamp   f64/DS 0.14x   204 B/option
+[variants] OK: Black-Scholes variants: HLO traffic and timing
+
+[variants] 8 FAILED:
+  - range test [DS_SPLIT=veltkamp DS_MUL_RENORM=0]
+  - range test, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=0]
+  - range test [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+  - range test, pairs [DS_SPLIT=veltkamp DS_MUL_RENORM=1]
+  - range test [DS_SPLIT=scaled DS_MUL_RENORM=0]
+  - range test, pairs [DS_SPLIT=scaled DS_MUL_RENORM=0]
+  - range test [DS_SPLIT=scaled DS_MUL_RENORM=1]
+  - range test, pairs [DS_SPLIT=scaled DS_MUL_RENORM=1]
+GPU monitor summary: <repo>/results/NVIDIA-H100-80GB-HBM3_64817_gpulog.csv
+  samples      1644 total, 49 under load (utilization > 50%), 2026/11/21 23:38:41.334 .. 2026/11/22 00:04:20.729
+  SM clock     min   1980.0  median   1980.0  max   1980.0 MHz (max 1980)
+  power        min    132.7  median    139.4  max    294.0 W (limit 700.00)
+  temperature  min     32.0  median     33.0  max     43.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000000: 49
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    3813648 /usr/bin/python3: 1
+    3696919 /usr/bin/python3: 1
+    3699477 /usr/bin/python3: 1
+    3808469 /usr/bin/python3: 1
+    3774718 /usr/bin/python3: 1
+    3790434 /usr/bin/python3: 1
+    3769597 /usr/bin/python3: 1
+    3728586 /usr/bin/python3: 1
+    3723901 /usr/bin/python3: 1
+    3693758 /usr/bin/python3: 1
+    3769799 /usr/bin/python3: 1
+    3790050 /usr/bin/python3: 1
+    3743978 /usr/bin/python3: 1
+    3811203 /usr/bin/python3: 1
+    3723527 /usr/bin/python3: 1
+    3727660 /usr/bin/python3: 1
+    3774900 /usr/bin/python3: 1
+    3759456 /usr/bin/python3: 2
+    3787225 /usr/bin/python3: 1
+    3733732 /usr/bin/python3: 1
+    3711988 python3: 1
+    3803270 /usr/bin/python3: 1
+    3741273 /usr/bin/python3: 2
+    3782907 /usr/bin/python3: 1
+    3772756 /usr/bin/python3: 1
+    3728759 /usr/bin/python3: 1
+    3816262 /usr/bin/python3: 1
+    3789825 /usr/bin/python3: 1
+    3770226 /usr/bin/python3: 1
+    3808242 /usr/bin/python3: 1
+    3819216 /usr/bin/python3: 1
+    3775370 /usr/bin/python3: 1
+    3729184 /usr/bin/python3: 1
+    3723246 /usr/bin/python3: 1
+    3792928 /usr/bin/python3: 2
+    3762138 /usr/bin/python3: 2
+    3756555 /usr/bin/python3: 1
+    3717939 python3: 1
+    3749381 /usr/bin/python3: 1
+    3749094 /usr/bin/python3: 1
+    3696136 /usr/bin/python3: 1
+    3801074 /usr/bin/python3: 1
+    3723025 /usr/bin/python3: 1
+    3709624 python3: 1
+    3752090 /usr/bin/python3: 1
+    3772518 /usr/bin/python3: 1
+    3815915 /usr/bin/python3: 1
+    3753974 /usr/bin/python3: 1
+    3731720 /usr/bin/python3: 1
+    3720694 python3: 1
+    3693543 /usr/bin/python3: 1
+    3767075 /usr/bin/python3: 1
+    3751593 /usr/bin/python3: 1
+    3693031 /usr/bin/python3: 1
+    3696291 /usr/bin/python3: 1
+    3782506 /usr/bin/python3: 2
+    3805962 /usr/bin/python3: 1
+    3701747 /usr/bin/python3: 1
+    3808367 /usr/bin/python3: 1
+    3725738 /usr/bin/python3: 1
+    3741681 /usr/bin/python3: 1
+    3759895 /usr/bin/python3: 1
+    3795552 /usr/bin/python3: 1
+    3702972 [No data]: 1
+    3808627 /usr/bin/python3: 1
+    3717859 python3: 1
+    3706386 python3: 1
+    3731412 /usr/bin/python3: 1
+    3795752 /usr/bin/python3: 1
+    3772264 /usr/bin/python3: 1
+    3728670 /usr/bin/python3: 1
+    3751310 /usr/bin/python3: 1
+    3787920 /usr/bin/python3: 1
+    3711909 python3: 1
+    3764372 /usr/bin/python3: 2
+    3805580 /usr/bin/python3: 1
+    3714891 python3: 1
+    3734048 /usr/bin/python3: 1
+    3813267 /usr/bin/python3: 1
+    3788002 /usr/bin/python3: 1
+    3731321 /usr/bin/python3: 1
+    3780102 /usr/bin/python3: 1
+    3703669 python3: 1
+    3751593 [No data]: 1
+    3706793 python3: 1
+    3714804 python3: 1
+    3726536 /usr/bin/python3: 1
+    3700131 /usr/bin/python3: 1
+    3772113 /usr/bin/python3: 1
+    3792669 /usr/bin/python3: 1
+    3757144 /usr/bin/python3: 1
+    3824078 /usr/bin/python3: 2
+    3798297 /usr/bin/python3: 1
+    3790670 /usr/bin/python3: 1
+    3795834 /usr/bin/python3: 1
+    3790835 /usr/bin/python3: 1
+    3769678 /usr/bin/python3: 1
+    3795256 /usr/bin/python3: 2
+    3769511 /usr/bin/python3: 1
+    3749283 /usr/bin/python3: 1
+    3754375 /usr/bin/python3: 1
+    3709086 python3: 1
+    3748850 /usr/bin/python3: 1
+    3823589 /usr/bin/python3: 1
+    3709907 python3: 1
+    3789931 /usr/bin/python3: 1
+    3712411 [No data]: 1
+    3728446 /usr/bin/python3: 1
+    3777417 /usr/bin/python3: 2
+    3813929 /usr/bin/python3: 1
+    3697185 [No data]: 1
+    3725882 /usr/bin/python3: 2
+    3757144 [No data]: 1
+    3738818 /usr/bin/python3: 1
+    3703448 /usr/bin/python3: 1
+    3785127 /usr/bin/python3: 1
+    3800299 /usr/bin/python3: 2
+    3821243 /usr/bin/python3: 1
+    3776709 [No data]: 1
+    3729339 /usr/bin/python3: 1
+    3818561 /usr/bin/python3: 2
+    3778143 /usr/bin/python3: 1
+    3751212 /usr/bin/python3: 1
+    3734500 /usr/bin/python3: 1
+    3715500 python3: 1
+    3765029 /usr/bin/python3: 1
+    3693932 /usr/bin/python3: 1
+    3754224 /usr/bin/python3: 1
+    3811294 /usr/bin/python3: 1
+    3770014 /usr/bin/python3: 1
+    3746130 /usr/bin/python3: 2

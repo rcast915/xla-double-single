@@ -1,0 +1,31 @@
+GPU monitor summary: /home/ubuntu/ds-experiment/results/NVIDIA-L40S_ip-172-31-20-132-1129-2219_gpulog.csv
+  samples      1396 total, 1241 under load (utilization > 50%), 2026/11/29 22:19:41.957 .. 2026/11/29 22:42:48.808
+  SM clock     min   1425.0  median   2040.0  max   2040.0 MHz (max 2520)
+  power        min     65.8  median     98.1  max    358.3 W (limit 350.00)
+  temperature  min     28.0  median     39.0  max     60.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 24
+    0x0000000000000000: 1217
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    3004 /usr/bin/python3: 30
+    1892 python3: 1
+    2387 /usr/bin/python3: 1
+    3548 /usr/bin/python3: 2
+    1979 /usr/bin/python3: 21
+    3346 /usr/bin/python3: 1
+    2864 /usr/bin/python3: 43
+    2723 /usr/bin/python3: 1
+    2113 /usr/bin/python3: 16
+    3480 /usr/bin/python3: 9
+    2186 /usr/bin/python3: 13
+    3211 /usr/bin/python3: 1
+    2655 /usr/bin/python3: 4
+    2047 /usr/bin/python3: 18
+    3073 /usr/bin/python3: 3
+    2935 /usr/bin/python3: 37
+    2789 /usr/bin/python3: 49
+    2589 /usr/bin/python3: 1
+    2521 [No data]: 1
+    2253 /usr/bin/python3: 1

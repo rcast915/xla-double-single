@@ -1,0 +1,2059 @@
+GPU     : NVIDIA H100 80GB HBM3
+Date    : 2026-10-31T10:45:10+00:00
+Host    : de79f49f0e7d
+Commit  : 15083a2 (with uncommitted changes)
+
+################################################################################
+# setup: ds_setup.sh
+################################################################################
+[ds_setup] Step 1: disable JAX CUDA auto-registration
+  renamed xla_cuda12 → xla_cuda12_disabled
+  renamed jax_cuda12_plugin → jax_cuda12_plugin_disabled
+[ds_setup] Step 2: build PJRT plugin
+ninja: Entering directory `pjrt_plugin/build'
+[1/2] Building CXX object CMakeFiles/ds_pjrt_plugin.dir/ds_pjrt_plugin.cpp.o
+[2/2] Linking CXX shared library libds_pjrt_plugin.so
+[ds_setup] Step 2b: build DS matmul kernel library (cpp/ds_gemm)
+ninja: Entering directory `cpp/ds_gemm/build/ffi'
+[1/2] Building CUDA object CMakeFiles/ds_gemm_ffi.dir/ds_gemm_ffi.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+/opt/xla-ffi/xla/ffi/api/api.h(166): warning #940-D: missing return statement at end of non-void function "operator<<"
+  }
+  ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/opt/xla-ffi/xla/ffi/api/api.h(179): warning #940-D: missing return statement at end of non-void function "operator<<(std::ostream &, XLA_FFI_AttrType)"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/api.h(193): warning #940-D: missing return statement at end of non-void function "operator<<(std::ostream &, XLA_FFI_ExecutionStage)"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(189): warning #940-D: missing return statement at end of non-void function "xla::ffi::ByteWidth"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(766): warning #2473-D: the "always_inline" attribute is ignored on non-inline functions
+  __attribute__((always_inline)) bool IsaBuffer(XLA_FFI_Buffer* buf) {
+                 ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(772): warning #2473-D: the "always_inline" attribute is ignored on non-inline functions
+  __attribute__((always_inline)) std::optional<Buffer<dtype, rank>> DecodeBuffer(
+                 ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(840): warning #940-D: missing return statement at end of non-void function "xla::ffi::operator<<(std::ostream &, XLA_FFI_ArgType)"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(927): warning #940-D: missing return statement at end of non-void function "xla::ffi::operator<<(std::ostream &, XLA_FFI_RetType)"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/api.h(166): warning #940-D: missing return statement at end of non-void function "operator<<"
+  }
+  ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/opt/xla-ffi/xla/ffi/api/api.h(179): warning #940-D: missing return statement at end of non-void function "operator<<(std::ostream &, XLA_FFI_AttrType)"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/api.h(193): warning #940-D: missing return statement at end of non-void function "operator<<(std::ostream &, XLA_FFI_ExecutionStage)"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(189): warning #940-D: missing return statement at end of non-void function "xla::ffi::ByteWidth"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(766): warning #2473-D: the "always_inline" attribute is ignored on non-inline functions
+  __attribute__((always_inline)) bool IsaBuffer(XLA_FFI_Buffer* buf) {
+                 ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(772): warning #2473-D: the "always_inline" attribute is ignored on non-inline functions
+  __attribute__((always_inline)) std::optional<Buffer<dtype, rank>> DecodeBuffer(
+                 ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(840): warning #940-D: missing return statement at end of non-void function "xla::ffi::operator<<(std::ostream &, XLA_FFI_ArgType)"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h(927): warning #940-D: missing return statement at end of non-void function "xla::ffi::operator<<(std::ostream &, XLA_FFI_RetType)"
+  }
+  ^
+
+/opt/xla-ffi/xla/ffi/api/ffi.h:772:69: warning: 'always_inline' function might not be inlinable [-Wattributes]
+  772 | XLA_FFI_ATTRIBUTE_ALWAYS_INLINE std::optional<Buffer<dtype, rank>> DecodeBuffer(
+      |                                                                     ^~~~~~~~~~~~
+/opt/xla-ffi/xla/ffi/api/api.h: In function 'std::ostream& operator<<(std::ostream&, XLA_FFI_ExecutionStage)':
+/opt/xla-ffi/xla/ffi/api/api.h:193:1: warning: control reaches end of non-void function [-Wreturn-type]
+  193 | }
+      | ^
+/opt/xla-ffi/xla/ffi/api/api.h: In function 'std::ostream& operator<<(std::ostream&, XLA_FFI_DataType)':
+/opt/xla-ffi/xla/ffi/api/api.h:166:1: warning: control reaches end of non-void function [-Wreturn-type]
+  166 | }
+      | ^
+[2/2] Linking CUDA shared library libds_gemm_ffi.so
+  OK: cpp/ds_gemm/build/ffi/libds_gemm_ffi.so
+[ds_setup] Step 3: verify
+  OK: [2. 4. 6. 8.]
+
+Ready. Activate DS with:
+  PJRT_NAMES_AND_LIBRARY_PATHS="cuda:/src/ds_experiment/pjrt_plugin/build/libds_pjrt_plugin.so"
+[run_full] OK: setup: ds_setup.sh
+
+################################################################################
+# build: mlir-ds-opt
+################################################################################
+ninja: Entering directory `stablehlo_pass/build'
+[1/2] Building CXX object CMakeFiles/mlir-ds-opt.dir/DsTransformPass.cpp.o
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitTwoSum(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:147:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  147 |     Value s  = bld.create<stablehlo::AddOp>(loc, a, b);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+In file included from /opt/mlir/include/mlir/Dialect/Func/IR/FuncOps.h:13,
+                 from /src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:60:
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:148:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  148 |     Value bb = bld.create<stablehlo::SubtractOp>(loc, s, a);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:151:57: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  151 |                        bld.create<stablehlo::SubtractOp>(loc, s, bb)),
+      |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:150:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::stablehlo::SubtractOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  150 |                    bld.create<stablehlo::SubtractOp>(loc, a,
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+  151 |                        bld.create<stablehlo::SubtractOp>(loc, s, bb)),
+      |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:152:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  152 |                    bld.create<stablehlo::SubtractOp>(loc, b, bb));
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:149:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::stablehlo::SubtractOp, mlir::stablehlo::SubtractOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  149 |     Value e  = bld.create<stablehlo::AddOp>(loc,
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  150 |                    bld.create<stablehlo::SubtractOp>(loc, a,
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  151 |                        bld.create<stablehlo::SubtractOp>(loc, s, bb)),
+      |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  152 |                    bld.create<stablehlo::SubtractOp>(loc, b, bb));
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitFastTwoSum(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:166:43: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  166 |     Value h = bld.create<stablehlo::AddOp>(loc, a, b);
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:167:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  167 |     Value t = bld.create<stablehlo::SubtractOp>(loc, h, a);
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:168:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  168 |     Value l = bld.create<stablehlo::SubtractOp>(loc, b, t);
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'mlir::Value {anonymous}::emitSplat(mlir::OpBuilder&, mlir::Location, mlir::Value, float)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:179:45: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConstantOp; Args = {mlir::DenseElementsAttr&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  179 |     return bld.create<stablehlo::ConstantOp>(loc, attr);
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitSplit(mlir::OpBuilder&, mlir::Location, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:188:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  188 |     Value t  = bld.create<stablehlo::MulOp>(loc, c, a);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:190:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  190 |                    bld.create<stablehlo::SubtractOp>(loc, t, a));
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:189:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::stablehlo::SubtractOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  189 |     Value hi = bld.create<stablehlo::SubtractOp>(loc, t,
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+  190 |                    bld.create<stablehlo::SubtractOp>(loc, t, a));
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:191:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  191 |     Value lo = bld.create<stablehlo::SubtractOp>(loc, a, hi);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitTwoProd(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:218:43: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  218 |     Value p = bld.create<stablehlo::MulOp>(loc, a, b);
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:220:52: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  220 |         Value e = bld.create<stablehlo::SubtractOp>(loc, p, a);
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:229:59: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  229 |                               bld.create<stablehlo::MulOp>(loc, a_hi, b_hi), p),
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:228:60: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::stablehlo::MulOp, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  228 |                           bld.create<stablehlo::SubtractOp>(loc,
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  229 |                               bld.create<stablehlo::MulOp>(loc, a_hi, b_hi), p),
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:230:55: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  230 |                           bld.create<stablehlo::MulOp>(loc, a_hi, b_lo)),
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:227:51: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::stablehlo::SubtractOp, mlir::stablehlo::MulOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  227 |                       bld.create<stablehlo::AddOp>(loc,
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  228 |                           bld.create<stablehlo::SubtractOp>(loc,
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  229 |                               bld.create<stablehlo::MulOp>(loc, a_hi, b_hi), p),
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  230 |                           bld.create<stablehlo::MulOp>(loc, a_hi, b_lo)),
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:231:51: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  231 |                       bld.create<stablehlo::MulOp>(loc, a_lo, b_hi)),
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:226:47: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::stablehlo::AddOp, mlir::stablehlo::MulOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  226 |                   bld.create<stablehlo::AddOp>(loc,
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  227 |                       bld.create<stablehlo::AddOp>(loc,
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  228 |                           bld.create<stablehlo::SubtractOp>(loc,
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  229 |                               bld.create<stablehlo::MulOp>(loc, a_hi, b_hi), p),
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  230 |                           bld.create<stablehlo::MulOp>(loc, a_hi, b_lo)),
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  231 |                       bld.create<stablehlo::MulOp>(loc, a_lo, b_hi)),
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:232:47: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  232 |                   bld.create<stablehlo::MulOp>(loc, a_lo, b_lo));
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:225:43: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::stablehlo::AddOp, mlir::stablehlo::MulOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  225 |     Value e = bld.create<stablehlo::AddOp>(loc,
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  226 |                   bld.create<stablehlo::AddOp>(loc,
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  227 |                       bld.create<stablehlo::AddOp>(loc,
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  228 |                           bld.create<stablehlo::SubtractOp>(loc,
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  229 |                               bld.create<stablehlo::MulOp>(loc, a_hi, b_hi), p),
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  230 |                           bld.create<stablehlo::MulOp>(loc, a_hi, b_lo)),
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  231 |                       bld.create<stablehlo::MulOp>(loc, a_lo, b_hi)),
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  232 |                   bld.create<stablehlo::MulOp>(loc, a_lo, b_lo));
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitDsAdd(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:243:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  243 |                         bld.create<stablehlo::AddOp>(loc, s2, e1));
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:244:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  244 |     Value out_lo  = bld.create<stablehlo::AddOp>(loc, t2, e2);
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitDsSub(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:253:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::NegOp; Args = {mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  253 |     Value neg_hi = bld.create<stablehlo::NegOp>(loc, b_hi);
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:254:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::NegOp; Args = {mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  254 |     Value neg_lo = bld.create<stablehlo::NegOp>(loc, b_lo);
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitDsMul(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:264:54: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  264 |                          bld.create<stablehlo::MulOp>(loc, a_hi, b_lo),
+      |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:265:54: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  265 |                          bld.create<stablehlo::MulOp>(loc, a_lo, b_hi));
+      |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:263:50: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::stablehlo::MulOp, mlir::stablehlo::MulOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  263 |     Value cross    = bld.create<stablehlo::AddOp>(loc,
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  264 |                          bld.create<stablehlo::MulOp>(loc, a_hi, b_lo),
+      |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  265 |                          bld.create<stablehlo::MulOp>(loc, a_lo, b_hi));
+      |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:268:54: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  268 |                          bld.create<stablehlo::AddOp>(loc, e1, e2),
+      |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:269:54: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  269 |                          bld.create<stablehlo::MulOp>(loc, a_lo, b_lo));
+      |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:267:50: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::stablehlo::AddOp, mlir::stablehlo::MulOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  267 |     Value out_lo   = bld.create<stablehlo::AddOp>(loc,
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  268 |                          bld.create<stablehlo::AddOp>(loc, e1, e2),
+      |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  269 |                          bld.create<stablehlo::MulOp>(loc, a_lo, b_lo));
+      |                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitDsDiv(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:333:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::DivOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  333 |     Value t1 = bld.create<stablehlo::DivOp>(loc, a_hi, b_hi);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:335:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  335 |     Value t4 = bld.create<stablehlo::MulOp>(loc, b_lo, t1);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:336:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  336 |     Value t5 = bld.create<stablehlo::SubtractOp>(loc, a_hi, t2);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:337:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  337 |     Value t6 = bld.create<stablehlo::SubtractOp>(loc, a_lo, t4);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:338:47: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  338 |     Value t6sum = bld.create<stablehlo::AddOp>(loc, t5, t6);
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:339:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  339 |     Value t7 = bld.create<stablehlo::SubtractOp>(loc, t6sum, t3);  // correction: see comment above
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:340:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::DivOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  340 |     Value t8 = bld.create<stablehlo::DivOp>(loc, t7, b_hi);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitDsDivByScalar(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:374:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::DivOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  374 |     Value t1 = bld.create<stablehlo::DivOp>(loc, a_hi, b);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:376:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  376 |     Value t4 = bld.create<stablehlo::SubtractOp>(loc, a_hi, t2);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:377:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  377 |     Value t5 = bld.create<stablehlo::SubtractOp>(loc, a_lo, t3);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:378:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  378 |     Value t6 = bld.create<stablehlo::AddOp>(loc, t4, t5);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:379:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::DivOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  379 |     Value t7 = bld.create<stablehlo::DivOp>(loc, t6, b);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitDsSqrt(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:406:45: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SqrtOp; Args = {mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  406 |     Value t1 = bld.create<stablehlo::SqrtOp>(loc, a_hi);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:409:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  409 |     Value t6 = bld.create<stablehlo::AddOp>(loc, t5, t3);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:411:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  411 |     Value t7 = bld.create<stablehlo::MulOp>(loc, half, t4);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:412:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  412 |     Value t8 = bld.create<stablehlo::MulOp>(loc, half, t6);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitDsAbs(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:425:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::NegOp; Args = {mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  425 |     Value neg_lo  = bld.create<stablehlo::NegOp>(loc, a_lo);
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:426:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CompareOp; Args = {mlir::Value&, mlir::Value&, mlir::stablehlo::ComparisonDirection}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  426 |     Value cond    = bld.create<stablehlo::CompareOp>(loc, a_hi, neg_lo,
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+  427 |                         stablehlo::ComparisonDirection::GE);
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:428:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::NegOp; Args = {mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  428 |     Value neg_hi  = bld.create<stablehlo::NegOp>(loc, a_hi);
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:429:52: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  429 |     Value out_hi  = bld.create<stablehlo::SelectOp>(loc, cond, a_hi, neg_hi);
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:430:52: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  430 |     Value out_lo  = bld.create<stablehlo::SelectOp>(loc, cond, a_lo, neg_lo);
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'mlir::Value {anonymous}::emitDsCompare(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value, mlir::Value, mlir::stablehlo::ComparisonDirection)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:453:50: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CompareOp; Args = {mlir::Value&, mlir::Value&, mlir::stablehlo::ComparisonDirection}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  453 |     Value hiEq = bld.create<stablehlo::CompareOp>(loc, a_hi, b_hi, CD::EQ);
+      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:456:54: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CompareOp; Args = {mlir::Value&, mlir::Value&, mlir::stablehlo::ComparisonDirection}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  456 |         Value loEq = bld.create<stablehlo::CompareOp>(loc, a_lo, b_lo, CD::EQ);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:457:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AndOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  457 |         return bld.create<stablehlo::AndOp>(loc, hiEq, loEq);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:460:54: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CompareOp; Args = {mlir::Value&, mlir::Value&, mlir::stablehlo::ComparisonDirection}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  460 |         Value hiNe = bld.create<stablehlo::CompareOp>(loc, a_hi, b_hi, CD::NE);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:461:54: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CompareOp; Args = {mlir::Value&, mlir::Value&, mlir::stablehlo::ComparisonDirection}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  461 |         Value loNe = bld.create<stablehlo::CompareOp>(loc, a_lo, b_lo, CD::NE);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:463:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AndOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  463 |                    bld.create<stablehlo::AndOp>(loc, hiEq, loNe));
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:462:43: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::OrOp; Args = {mlir::Value&, mlir::stablehlo::AndOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  462 |         return bld.create<stablehlo::OrOp>(loc, hiNe,
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+  463 |                    bld.create<stablehlo::AndOp>(loc, hiEq, loNe));
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:467:51: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CompareOp; Args = {mlir::Value&, mlir::Value&, mlir::stablehlo::ComparisonDirection&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  467 |     Value hiCmp = bld.create<stablehlo::CompareOp>(loc, a_hi, b_hi, strictHiDir);
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:468:51: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CompareOp; Args = {mlir::Value&, mlir::Value&, mlir::stablehlo::ComparisonDirection&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  468 |     Value loCmp = bld.create<stablehlo::CompareOp>(loc, a_lo, b_lo, dir);
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:470:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AndOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  470 |                bld.create<stablehlo::AndOp>(loc, hiEq, loCmp));
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:469:39: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::OrOp; Args = {mlir::Value&, mlir::stablehlo::AndOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  469 |     return bld.create<stablehlo::OrOp>(loc, hiCmp,
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+  470 |                bld.create<stablehlo::AndOp>(loc, hiEq, loCmp));
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitAdd212(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:504:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  504 |     Value t2 = bld.create<stablehlo::AddOp>(loc, t1l, bl);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitAdd222(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:513:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  513 |     Value t2 = bld.create<stablehlo::AddOp>(loc, al, bl);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:514:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  514 |     Value t3 = bld.create<stablehlo::AddOp>(loc, t1l, t2);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitMul212(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:522:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  522 |     Value t2 = bld.create<stablehlo::MulOp>(loc, a, bl);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:523:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  523 |     Value t3 = bld.create<stablehlo::AddOp>(loc, t1l, t2);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitMul222(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:532:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  532 |     Value t2 = bld.create<stablehlo::MulOp>(loc, ah, bl);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:533:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  533 |     Value t3 = bld.create<stablehlo::MulOp>(loc, al, bh);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:534:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  534 |     Value t4 = bld.create<stablehlo::AddOp>(loc, t2, t3);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:535:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  535 |     Value t5 = bld.create<stablehlo::AddOp>(loc, t4, t1l);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'mlir::Value {anonymous}::emitISplat(mlir::OpBuilder&, mlir::Location, mlir::RankedTensorType, int32_t)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:552:45: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConstantOp; Args = {mlir::DenseElementsAttr&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  552 |     return bld.create<stablehlo::ConstantOp>(loc, attr);
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'mlir::Value {anonymous}::emitTwoPow(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Type)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:559:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  559 |     Value biased = bld.create<stablehlo::AddOp>(loc,
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  560 |                        emitISplat(bld, loc, i32Ty, 127), k);
+      |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:561:52: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ShiftLeftOp; Args = {mlir::Value&, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  561 |     Value bits = bld.create<stablehlo::ShiftLeftOp>(loc, biased,
+      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+  562 |                      emitISplat(bld, loc, i32Ty, 23));
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:563:51: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::BitcastConvertOp; Args = {mlir::Type&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  563 |     return bld.create<stablehlo::BitcastConvertOp>(loc, f32Ty, bits);
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'mlir::Value {anonymous}::emitExponentField(mlir::OpBuilder&, mlir::Location, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:569:57: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::BitcastConvertOp; Args = {mlir::RankedTensorType&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  569 |     Value bits = bld.create<stablehlo::BitcastConvertOp>(loc, i32Ty, x);
+      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:570:63: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ShiftRightLogicalOp; Args = {mlir::Value&, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  570 |     Value shifted = bld.create<stablehlo::ShiftRightLogicalOp>(loc, bits,
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+  571 |                         emitISplat(bld, loc, i32Ty, 23));
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~       
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:572:47: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AndOp; Args = {mlir::Value&, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  572 |     Value field = bld.create<stablehlo::AndOp>(loc, shifted,
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+  573 |                       emitISplat(bld, loc, i32Ty, 0xff));
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:574:45: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  574 |     return bld.create<stablehlo::SubtractOp>(loc, field,
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+  575 |                emitISplat(bld, loc, i32Ty, 127));
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitHalveExponent(mlir::OpBuilder&, mlir::Location, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:583:61: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ShiftRightArithmeticOp; Args = {mlir::Value&, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  583 |     Value n1 = bld.create<stablehlo::ShiftRightArithmeticOp>(loc, n,
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+  584 |                    emitISplat(bld, loc, i32Ty, 1));
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~           
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:585:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  585 |     Value n2 = bld.create<stablehlo::SubtractOp>(loc, n, n1);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'mlir::Value {anonymous}::emitTableLookup(mlir::OpBuilder&, mlir::Location, llvm::ArrayRef<float>, mlir::Value, mlir::Type)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:600:55: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConstantOp; Args = {mlir::DenseElementsAttr}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  600 |     Value tableCst = bld.create<stablehlo::ConstantOp>(
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+  601 |         loc, DenseElementsAttr::get(tableTy, table));
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:613:43: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::GatherOp; Args = {mlir::Type&, mlir::Value&, mlir::Value&, mlir::stablehlo::GatherDimensionNumbersAttr&, mlir::detail::DenseArrayAttrImpl<long int>, mlir::BoolAttr}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  613 |     return bld.create<stablehlo::GatherOp>(
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+  614 |         loc, f32Ty, tableCst, idx, dimNumbers,
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  615 |         bld.getDenseI64ArrayAttr(sliceSizes), bld.getBoolAttr(false));
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:641:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  641 |         return bld.create<stablehlo::AddOp>(loc, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:643:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  643 |         return bld.create<stablehlo::SubtractOp>(loc, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:645:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  645 |         return bld.create<stablehlo::MulOp>(loc, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:647:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CompareOp; Args = {mlir::Value&, mlir::Value&, mlir::stablehlo::ComparisonDirection&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  647 |         return bld.create<stablehlo::CompareOp>(loc, a, b, dir); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:649:43: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::OrOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  649 |         return bld.create<stablehlo::OrOp>(loc, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:651:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AndOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  651 |         return bld.create<stablehlo::AndOp>(loc, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:653:47: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  653 |         return bld.create<stablehlo::SelectOp>(loc, c, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitDsExp(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:660:61: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::BitcastConvertOp; Args = {mlir::RankedTensorType&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  660 |     Value ssxhbits = bld.create<stablehlo::BitcastConvertOp>(loc, i32Ty, ssxh);
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:662:56: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ShiftLeftOp; Args = {mlir::Value&, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  662 |                      bld.create<stablehlo::ShiftLeftOp>(loc, ssxhbits, I(14)),
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:661:63: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ShiftRightArithmeticOp; Args = {mlir::stablehlo::ShiftLeftOp, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  661 |     Value kint = bld.create<stablehlo::ShiftRightArithmeticOp>(loc,
+      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  662 |                      bld.create<stablehlo::ShiftLeftOp>(loc, ssxhbits, I(14)),
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  663 |                      I(14));
+      |                      ~~~~~~                                    
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:664:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConvertOp; Args = {mlir::Type&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  664 |     Value k   = bld.create<stablehlo::ConvertOp>(loc, f32Ty, kint);
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:665:62: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ShiftRightArithmeticOp; Args = {mlir::Value&, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  665 |     Value n   = bld.create<stablehlo::ShiftRightArithmeticOp>(loc, kint, I(8));
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:666:61: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ShiftLeftOp; Args = {mlir::Value&, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  666 |     Value idx = sub(kint, bld.create<stablehlo::ShiftLeftOp>(loc, n, I(8)));
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:766:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  766 |         return bld.create<stablehlo::AddOp>(loc, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:768:44: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MulOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  768 |         return bld.create<stablehlo::MulOp>(loc, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:770:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CompareOp; Args = {mlir::Value&, mlir::Value&, mlir::stablehlo::ComparisonDirection&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  770 |         return bld.create<stablehlo::CompareOp>(loc, a, b, dir); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:772:43: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::OrOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  772 |         return bld.create<stablehlo::OrOp>(loc, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In lambda function:
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:774:47: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  774 |         return bld.create<stablehlo::SelectOp>(loc, c, a, b); };
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitDsLog(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:781:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::NegOp; Args = {mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  781 |                         bld.create<stablehlo::NegOp>(loc, e0));
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:788:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::NegOp; Args = {mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  788 |                         bld.create<stablehlo::NegOp>(loc, E));
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:804:56: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::BitcastConvertOp; Args = {mlir::RankedTensorType&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  804 |     Value shb = bld.create<stablehlo::BitcastConvertOp>(loc, i32Ty, sh);
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:806:49: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AndOp; Args = {mlir::Value&, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  806 |                     bld.create<stablehlo::AndOp>(loc, shb, I(0xff)), I(181));
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:805:45: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::MinOp; Args = {mlir::stablehlo::AndOp, mlir::Value}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  805 |     Value i   = bld.create<stablehlo::MinOp>(loc,
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+  806 |                     bld.create<stablehlo::AndOp>(loc, shb, I(0xff)), I(181));
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:819:47: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConvertOp; Args = {mlir::Type&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  819 |     Value e = bld.create<stablehlo::ConvertOp>(loc, f32Ty, E);
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'std::pair<mlir::Value, mlir::Value> {anonymous}::emitFromFloat(mlir::OpBuilder&, mlir::Location, mlir::Value)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:889:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConstantOp; Args = {mlir::DenseElementsAttr&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  889 |         Value lo = bld.create<stablehlo::ConstantOp>(loc, zeroAttr);
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:917:56: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ReducePrecisionOp; Args = {mlir::RankedTensorType&, mlir::Value&, mlir::IntegerAttr, mlir::IntegerAttr}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  917 |     Value r  = bld.create<stablehlo::ReducePrecisionOp>(
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+  918 |         loc, ty, v, bld.getI32IntegerAttr(8), bld.getI32IntegerAttr(23));
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:919:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConvertOp; Args = {mlir::RankedTensorType&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  919 |     Value hi = bld.create<stablehlo::ConvertOp>(loc, f32Ty, r);
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:921:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SubtractOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  921 |                    bld.create<stablehlo::SubtractOp>(loc, v, r));
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:920:48: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConvertOp; Args = {mlir::RankedTensorType&, mlir::stablehlo::SubtractOp}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  920 |     Value lo = bld.create<stablehlo::ConvertOp>(loc, f32Ty,
+      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+  921 |                    bld.create<stablehlo::SubtractOp>(loc, v, r));
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In function 'mlir::Value {anonymous}::emitToFloat(mlir::OpBuilder&, mlir::Location, mlir::Value, mlir::Value, mlir::Type)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:929:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConvertOp; Args = {mlir::Type&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  929 |     Value hi_cast = bld.create<stablehlo::ConvertOp>(loc, targetType, hi);
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:930:53: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConvertOp; Args = {mlir::Type&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  930 |     Value lo_cast = bld.create<stablehlo::ConvertOp>(loc, targetType, lo);
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:931:40: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+  931 |     return bld.create<stablehlo::AddOp>(loc, hi_cast, lo_cast);
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp: In member function 'void {anonymous}::DsTransformPass::processOps(mlir::func::FuncOp)':
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1173:56: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::NegOp; Args = {mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1173 |                 Value r_hi = b.create<stablehlo::NegOp>(loc, a_hi);
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1174:56: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::NegOp; Args = {mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1174 |                 Value r_lo = b.create<stablehlo::NegOp>(loc, a_lo);
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1225:59: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1225 |                 Value r_hi = b.create<stablehlo::SelectOp>(loc, pred, t_hi, f_hi);
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1226:59: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1226 |                 Value r_lo = b.create<stablehlo::SelectOp>(loc, pred, t_lo, f_lo);
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1246:59: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1246 |                 Value r_hi = b.create<stablehlo::SelectOp>(loc, cond, a_hi, b_hi);
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1247:59: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1247 |                 Value r_lo = b.create<stablehlo::SelectOp>(loc, cond, a_lo, b_lo);
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1262:59: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1262 |                 Value r_hi = b.create<stablehlo::SelectOp>(loc, cond, a_hi, b_hi);
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1263:59: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::SelectOp; Args = {mlir::Value&, mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1263 |                 Value r_lo = b.create<stablehlo::SelectOp>(loc, cond, a_lo, b_lo);
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1330:66: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::CustomCallOp; Args = {mlir::TypeRange, mlir::ValueRange, llvm::SmallVector<mlir::NamedAttribute, 3>&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1330 |                     auto call = b.create<stablehlo::CustomCallOp>(
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+ 1331 |                         loc, TypeRange{cTy, cTy},
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~                 
+ 1332 |                         ValueRange{a_hi, a_lo, b_hi, b_lo}, attrs);
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1374:60: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::Value&, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1374 |                                  b.create<stablehlo::AddOp>(loc, e1, e2), e3);
+      |                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1373:56: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::AddOp; Args = {mlir::stablehlo::AddOp, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1373 |                 Value corr = b.create<stablehlo::AddOp>(loc,
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+ 1374 |                                  b.create<stablehlo::AddOp>(loc, e1, e2), e3);
+      |                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1423:63: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ReduceOp; Args = {mlir::TypeRange, mlir::ValueRange, mlir::ValueRange, llvm::ArrayRef<long int>}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1423 |                 auto newReduce = b.create<stablehlo::ReduceOp>(
+      |                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+ 1424 |                     loc,
+      |                     ~~~~                                       
+ 1425 |                     TypeRange{resultTy, resultTy},
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~             
+ 1426 |                     ValueRange{inp_hi, inp_lo},
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~                
+ 1427 |                     ValueRange{init_hi, init_lo},
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~              
+ 1428 |                     redOp.getDimensions());
+      |                     ~~~~~~~~~~~~~~~~~~~~~~                     
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1451:52: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ReturnOp; Args = {mlir::ValueRange}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1451 |                 bodyBld.create<stablehlo::ReturnOp>(loc, ValueRange{res_hi, res_lo});
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+/src/ds_experiment/stablehlo_pass/DsTransformPass.cpp:1556:80: warning: 'OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::stablehlo::ConvertOp; Args = {mlir::Type, mlir::Value&}]' is deprecated: Use OpTy::create instead [-Wdeprecated-declarations]
+ 1556 |                                 Value widened = rb.create<stablehlo::ConvertOp>(loc, orig.getType(), part);
+      |                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/mlir/include/mlir/IR/Builders.h:508:8: note: declared here
+  508 |   OpTy create(Location location, Args &&...args) {
+      |        ^~~~~~
+[2/2] Linking CXX executable mlir-ds-opt
+[run_full] OK: build: mlir-ds-opt
+
+################################################################################
+# tests + benchmarks: run_tests.sh --bench
+################################################################################
+
+[1mDS Compiler Pass — Test Suite[0m
+  Project root : /src/ds_experiment
+  mlir-ds-opt  : found
+  PJRT plugin  : found
+  GPU mode     : YES
+  Benchmarks   : yes
+
+[1mRunning: Dot Product Accuracy (f32)[0m
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:45:50.398976     435 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:45:50.399187     436 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:45:50.399864     437 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 338 -> 374 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 606 -> 1022 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 322 -> 358 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 538 -> 626 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 337 -> 373 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 671 -> 1117 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 325 -> 361 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 653 -> 861 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 607 -> 807 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  Dot Product — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: dot([1,2,3],[4,5,6]) == 32.0
+  PASS  catastrophic cancellation: DS recovers tiny value
+  PASS  NaN propagation: dot with NaN element → NaN
+  PASS  Inf propagation: dot with Inf element → Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  subnormal inputs: DS error ≤ f32 error
+  PASS  mixed subnormal/normal: result is finite
+  PASS  zero vector: dot(0, b) == 0
+  PASS  self-dot (sum of squares): DS error ≤ f32 error
+  PASS  ill-conditioned sum: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  dot_general expands to 4 sub-matmuls (got 4)
+  PASS  multiply ops present for Veltkamp split (got 10)
+  PASS  subtract ops present for two_sum (got 15)
+  PASS  plain dot_general also expands to 4 sub-matmuls (got 4)
+  PASS  jnp.sum expands to 1 DS reduce op (got 1)
+
+[Section 3: GPU Numerical]
+
+  PASS  cancellation (x+y)-x: DS recovers at least one component
+  PASS  sq_dot n=10000: DS error (4.649e-06) ≤ f32 error (7.164e-05)
+  PASS  triplet sum n=3333: DS error (0.000e+00) < f32 error (3.333e+03)
+  PASS  NaN propagation through plugin: result is NaN
+  PASS  Inf propagation through plugin: result is Inf or NaN
+
+All dot product tests passed.
+  [32m✓[0m  Dot Product Accuracy (f32) — PASSED
+
+[1mRunning: Matrix Multiply Accuracy (f32)[0m
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:45:54.430080     495 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:45:54.430777     496 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:45:54.430826     497 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 322 -> 358 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 534 -> 622 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 337 -> 373 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 534 -> 622 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 704 -> 1160 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 482 -> 518 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 532 -> 620 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 617 -> 817 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 339 -> 375 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 532 -> 620 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 599 -> 799 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 326 -> 362 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 675 -> 1121 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  Matrix Multiply — DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  basic correctness: DS error ≤ f32 error on random 4×8 @ 8×4
+  PASS  identity: DS(A @ I) matches f64 exactly
+  PASS  cancellation pattern: DS error ≤ f32 error
+  PASS  NaN propagation: NaN in A row → that output row is NaN
+  PASS  Inf propagation: Inf in A → corresponding output is Inf or NaN
+  PASS  subnormal inputs: result is finite
+  PASS  ill-conditioned 1×n @ n×1: DS error ≤ f32 error
+
+[Section 2: MLIR Structural]
+
+  PASS  pass exits cleanly (returncode 0)
+  PASS  (A*A)@B: dot_general expands to 4 sub-matmuls (got 4)
+  PASS  (A*A)@B: multiply ops for Veltkamp split (got 10)
+  PASS  (A*A)@B: add ops for two_sum (got 13)
+  PASS  plain A@B: also expands to 4 sub-matmuls (got 4)
+  PASS  (A@B)+C: dot_general expands and add chains (dots=4, subs=16)
+
+[Section 3: GPU Numerical]
+
+  PASS  (A*A)@ones n=10000: DS error (2.980e-06) ≤ f32 error (7.164e-05)
+  PASS  standalone A@B: DS result is numerically valid (finite, non-zero)
+         (note) standalone matmul: ds_err=0.000e+00, f32_err=0.000e+00 — no improvement expected (lo=0)
+  PASS  NaN propagation through matmul plugin: row 0 contains NaN
+  PASS  (A*A)@B 256×256 HIGHEST precision: DS error (3.131e-06) ≤ f32 (5.484e-06)
+
+All matmul tests passed.
+  [32m✓[0m  Matrix Multiply Accuracy (f32) — PASSED
+
+[1mRunning: Trivial/Comparison Ops (negate/abs/compare/select/max/min)[0m
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:46:07.401875     606 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:07.402049     607 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:07.403435     608 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 338 -> 374 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 522 -> 609 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 338 -> 374 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 616 -> 955 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 337 -> 373 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 1051 -> 1778 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 817 -> 1747 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  Trivial/Comparison DS Ops — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  negate: (-3.5, -1e-6)
+  PASS  negate: double negation is identity
+  PASS  abs: hi=0.0, lo=-0.001 (value is negative) -> represents +0.001
+  PASS  abs: hi=-5.0 (clearly negative) -> negates both
+  PASS  abs: hi=5.0 (clearly positive) -> unchanged
+  PASS  compare: hi differs -> decided by hi alone
+  PASS  compare: hi tied, lo decides (a<b)
+  PASS  compare: hi tied, lo decides (a>b)
+  PASS  compare: fully equal
+  PASS  compare: NaN is unordered
+  PASS  max: hi-tied case picks larger lo
+  PASS  min: hi-tied case picks smaller lo
+
+[Section 2: MLIR Structural]
+
+  PASS  negate: pass exits cleanly
+  PASS  negate: expands to 2 stablehlo.negate ops (got 2)
+  PASS  abs: pass exits cleanly
+  PASS  abs: 2 negates (got 2)
+  PASS  abs: 1 compare (got 1)
+  PASS  abs: 2 selects (got 2)
+  PASS  compare: pass exits cleanly
+  PASS  compare: expands to >=3 compares (got 3)
+  PASS  maximum: pass exits cleanly
+  PASS  maximum: expands to >=3 compares (got 3)
+  PASS  maximum: expands to 2 selects (got 2)
+
+[DS_WARN_UNSUPPORTED diagnostic]
+
+  PASS  DS_WARN_UNSUPPORTED=1 on sin(x): warning fires
+  PASS  DS_WARN_UNSUPPORTED unset on sin(x): silent (default unchanged)
+  PASS  DS_WARN_UNSUPPORTED=1 on a supported op (add): silent
+
+[Section 3: GPU Numerical]
+
+  PASS  negate: DS matches f64 truth exactly (no rounding to introduce)
+  PASS  abs(x - y) composition: DS recovers the correct magnitude
+  PASS  compare+select: DS recovers a=eps_a, b=eps_b distinctly
+  PASS  compare+select: jnp.where(a>b, a, b) picks the larger (b)
+  PASS  maximum/minimum: correctly ordered despite f32-indistinguishable inputs
+
+All trivial-ops tests passed.
+  [32m✓[0m  Trivial/Comparison Ops (negate/abs/compare/select/max/min) — PASSED
+
+[1mRunning: Divide Accuracy (f32)[0m
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:46:10.916058     663 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:10.916301     665 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:10.916360     664 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 323 -> 359 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 532 -> 885 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 337 -> 373 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 685 -> 1416 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 531 -> 884 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  DS Divide — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  div: 6.0/3.0 (lo=0 both sides) == 2.0 exactly
+  PASS  div: 1.0/3.0 within DS bound (rel_err=8.327e-16)
+  PASS  div: 7.0/2.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 1000000000000000.0/1e-15 within DS bound (rel_err=1.126e-15)
+  PASS  div: 1e-15/1000000000000000.0 within DS bound (rel_err=7.006e-16)
+  PASS  div: 123456.789/0.00012345 within DS bound (rel_err=0.000e+00)
+  PASS  div: 3.141592653589793/2.718281828459045 within DS bound (rel_err=1.921e-16)
+  PASS  div: 1.0000001/0.9999999 within DS bound (rel_err=0.000e+00)
+  PASS  div: divisor with real lo -- within DS bound (rel_err=3.191e-15)
+  PASS  div: divisor's lo channel is actually used (not silently dropped)
+  PASS  div: DS result closer to truth than dropping the lo channel would be
+  PASS  div: 1/0 -> NaN (algorithm's own 0*inf indeterminate form, not a clean IEEE +inf)
+  PASS  div: NaN/2 -> NaN
+
+[Section 2: MLIR Structural]
+
+  PASS  divide: pass exits cleanly
+  PASS  divide: expands to 2 stablehlo.divide ops (got 2)
+  PASS  divide: multiply ops present for two_prod (got 8)
+  PASS  divide: subtract ops present (got 12)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 3.491e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14], f32_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition (a*a)/(b+c): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  div by zero through plugin: NaN (algorithm's own 0*inf indeterminate form)
+  PASS  NaN/2 through plugin: NaN
+
+All DS divide tests passed.
+  [32m✓[0m  Divide Accuracy (f32) — PASSED
+
+[1mRunning: Sqrt Accuracy (f32)[0m
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:46:14.122650     707 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:14.122906     708 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:14.123026     709 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 323 -> 359 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 529 -> 987 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 337 -> 373 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 707 -> 1783 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 528 -> 986 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  DS Sqrt — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  sqrt: sqrt(4.0) (lo=0) == 2.0 exactly
+  PASS  sqrt: sqrt(1.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(2.0) within DS bound (rel_err=4.710e-16)
+  PASS  sqrt: sqrt(3.0) within DS bound (rel_err=1.282e-15)
+  PASS  sqrt: sqrt(100.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(0.25) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(10000000000.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(1e-10) within DS bound (rel_err=1.355e-15)
+  PASS  sqrt: sqrt(3.141592653589793) within DS bound (rel_err=3.758e-16)
+  PASS  sqrt: sqrt(1.0000001) within DS bound (rel_err=1.776e-15)
+  PASS  sqrt: sqrt(123456.789) within DS bound (rel_err=1.618e-16)
+  PASS  sqrt: DS result closer to truth than dropping the lo channel would be
+  PASS  sqrt: sqrt(-4) -> NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt: sqrt(0) -> NaN (algorithm's own 0/0 from the scalar-div step, not a clean zero)
+
+[Section 2: MLIR Structural]
+
+  PASS  sqrt: pass exits cleanly
+  PASS  sqrt: exactly 1 stablehlo.sqrt op survives (got 1)
+  PASS  sqrt: expands to 2 stablehlo.divide ops via emitDsDivByScalar (got 2)
+  PASS  sqrt: multiply ops present (two_prod inside emitDsDivByScalar + the two 0.5x scalings) (got 9)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 5.960e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08], f32_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it (separate process, per the project's env-var-at-load-time discipline)]
+  PASS  composition sqrt(a*a+b*b): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  sqrt(-4) through plugin: NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt(0) through plugin: NaN (algorithm's own 0/0 from the scalar-div step)
+
+All DS sqrt tests passed.
+  [32m✓[0m  Sqrt Accuracy (f32) — PASSED
+
+[1mRunning: Exp/Log Accuracy (f32)[0m
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:46:29.874600     750 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:29.875343     752 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:29.875395     751 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 324 -> 360 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 536 -> 5443 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 528 -> 6474 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 324 -> 360 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 536 -> 5437 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 528 -> 6474 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 867 -> 8771 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 676 -> 11540 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 323 -> 359 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 535 -> 5440 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 527 -> 6471 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  DS Exp / Log — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  exp: exp(0) == 1 exactly
+  PASS  exp: x in [-1.0, 1.0] within DS bound (worst rel_err=1.310e-14)
+  PASS  exp: x in [-20.0, 20.0] within DS bound (worst rel_err=3.337e-14)
+  PASS  exp: x in [-60.0, 80.0] within DS bound (worst rel_err=1.172e-13)
+  PASS  exp: exp(NaN) -> NaN
+  PASS  exp: exp(+Inf) -> +Inf
+  PASS  exp: exp(-Inf) -> 0
+  PASS  exp: exp(89) overflows to +Inf
+  PASS  exp: exp(-104) underflows to 0
+  PASS  log: log(1) == 0 exactly
+  PASS  log: x in [2, 1e6] within DS bound (worst rel_err=4.784e-15)
+  PASS  log: x in [0.5, 2] within DS bound (worst rel_err=1.355e-12)
+  PASS  log: x log-uniform in [1e-30, 1e30] within DS bound (worst rel_err=2.000e-13)
+  PASS  log: x subnormal within DS bound (worst rel_err=4.894e-15)
+  PASS  log: log(NaN) -> NaN
+  PASS  log: log(+Inf) -> +Inf
+  PASS  log: log(-1) -> NaN
+  PASS  log: log(0) -> -Inf
+  PASS  log(exp(x)) == x to DS accuracy (worst abs err=1.137e-13)
+
+[Section 2: MLIR Structural]
+
+  PASS  exp (vector): pass exits cleanly
+  PASS  exp (vector): no native stablehlo.exponential survives (got 0)
+  PASS  exp (vector): 2 table gathers, hi and lo (got 2)
+  PASS  log (vector): pass exits cleanly
+  PASS  log (vector): no native stablehlo.log survives (got 0)
+  PASS  log (vector): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (scalar): pass exits cleanly
+  PASS  exp (scalar): no native stablehlo.exponential survives (got 0)
+  PASS  exp (scalar): 2 table gathers, hi and lo (got 2)
+  PASS  log (scalar): pass exits cleanly
+  PASS  log (scalar): no native stablehlo.log survives (got 0)
+  PASS  log (scalar): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (matrix): pass exits cleanly
+  PASS  exp (matrix): no native stablehlo.exponential survives (got 0)
+  PASS  exp (matrix): 2 table gathers, hi and lo (got 2)
+  PASS  log (matrix): pass exits cleanly
+  PASS  log (matrix): no native stablehlo.log survives (got 0)
+  PASS  log (matrix): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+
+[Section 3: GPU Numerical]
+
+  PASS  exp unit accuracy: max rel err 5.879e-08 < 2.384e-07
+  PASS  log unit accuracy: max rel err 5.858e-08 < 2.384e-07
+  PASS  exp: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  log: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  SKIP  pair-accuracy variant  [run this file again with DS_RETURN_PAIRS=1 to exercise it]
+  PASS  composition exp(a)*exp(-a) - 1: max |err| 1.421e-14 < 1e-10 (f32: ~1e-7)
+  PASS  composition log(exp(a)) - a: max |err| 2.842e-14 < 1e-10 (f32: ~1e-6)
+  PASS  exp specials: NaN, +Inf, 0, +Inf (overflow), 0 (underflow), 1
+  PASS  log specials: NaN, +Inf, NaN, NaN (negative), -Inf (zero), 0
+
+All DS exp/log tests passed.
+  [32m✓[0m  Exp/Log Accuracy (f32) — PASSED
+
+[1mRunning: Float64 → DS Accuracy[0m
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:46:35.395137     820 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:35.396030     822 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:46:35.396209     821 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 323 -> 422 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 601 -> 1071 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 322 -> 420 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 533 -> 677 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 658 -> 970 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 326 -> 428 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 671 -> 1103 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 338 -> 437 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 602 -> 821 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  Float64 → DS Compiler Pass Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference — f64 split]
+
+  PASS  f64 split: hi + lo reconstructs x  (rel err < 2^-46)
+  PASS  DS add of f64-split values ≈ native f64 add  (rel err < 2^-46)
+  PASS  DS sum n=1000: DS error (7.276e-12) ≤ f32 error (0.000e+00)
+  PASS  cancellation (x+y)-x, x=1e8, y=1e-2: DS recovers y (err < 1e-3)
+  PASS  cancellation: DS much better than naive f32
+
+[Section 2: MLIR Structural — f64 inputs]
+
+  PASS  input MLIR has f64 ops  (JAX_ENABLE_X64 active)
+  PASS  f64 add: pass exits cleanly
+  PASS  f64 add → DS: stablehlo.convert present (got 6, expected ≥ 4)
+  PASS  f64 add → DS: subtract ops for two_sum (got 14, expected ≥ 4)
+  PASS  f64 sum: pass exits cleanly
+  PASS  f64 sum → 1 DS reduce op (got 1)
+  PASS  f64 matmul: pass exits cleanly
+  PASS  f64 matmul (default) → 1 native f64 dot_general (got 1, f64-typed 1)
+  PASS  f64 (A*A)@B (default) → DS multiply feeds 1 native f64 dot (dots 1, f64 multiplies left 0)
+  PASS  f64 matmul with the DS kernel registered → 1 custom_call @ds_gemm, no dot_general (calls 1, dots 0)
+  PASS  f64 (A*A)@B with the DS kernel → DS multiply feeds the kernel call (calls 1)
+  PASS  batched f64 matmul with the DS kernel → falls back to native f64 (no kernel call)
+  PASS  f64 matmul with DS_F32_MATMUL=1 → 4 f32 sub-matmuls (got 4)
+
+[Section 3: GPU Numerical — f64 inputs via DS plugin]
+
+  PASS  f64 cancellation: DS-f32 recovers y  (max rel err < 0.01)
+  PASS  f64 cancellation: DS better than naive f32
+  PASS  f64 sum n=10000: DS error (1.705e-12) ≤ f32 error (1.221e-04)
+  PASS  f64 (A*A)@B through plugin [DS kernel]: f64-accurate (rel err 1.96e-14 < 1e-12)
+  PASS  NaN propagation through plugin (f64 input): result is NaN
+
+All f64 DS tests passed.
+  [32m✓[0m  Float64 → DS Accuracy — PASSED
+
+[1mBenchmark: Dot Product Performance (f32)[0m
+========================================================================
+  Dot Product — Performance Benchmark
+  fn: jnp.dot(a * a, b)  [mul creates DS lo channels]
+  warmup=10, reps=50, median reported
+  mode: GPU (PJRT plugin)
+========================================================================
+
+      Size    f32 (ms)     DS (ms)    overhead    f32 GFLOPS     DS GFLOPS
+------------------------------------------------------------------------
+     1,000       0.042       0.048        1.14×          0.05          0.04
+    10,000       0.040       0.045        1.11×          0.49          0.45
+   100,000       0.049       0.043        0.87×          4.07          4.69
+ 1,000,000       0.047       0.067        1.43×         42.57         29.79
+
+  Overhead summary: min 0.87× | mean 1.14× | max 1.43×
+  (overhead > 1 means DS is slower than f32)
+
+Note: FLOPs denominator is 2N (standard dot). DS internally executes
+      ~20× more f32 ops for the Veltkamp split + two_prod/two_sum;
+      the overhead column shows the true wall-time cost of DS.
+
+[1mBenchmark: Matrix Multiply Performance (f32)[0m
+========================================================================
+  Matrix Multiply — Performance Benchmark
+  warmup=5, reps=30, median reported
+  mode: GPU (PJRT plugin)
+========================================================================
+
+  fn: (A * A) @ B  [mul creates DS lo channels]
+      Size    f32 (ms)     DS (ms)    overhead    f32 TFLOPS     DS TFLOPS
+  --------------------------------------------------------------------
+        64        0.05        0.06        1.13×         0.010         0.009
+       256        0.05        0.06        1.09×         0.623         0.572
+       512        0.06        0.09        1.63×         4.821         2.961
+     1,024        0.10        0.11        1.15×        22.095        19.269
+     2,048        0.15        0.30        2.09×       118.101        56.431
+
+  [(A*A)@B] overhead: min 1.09× | mean 1.42× | max 2.09×
+
+  fn: A @ B  [standalone, lo=0, DS overhead only]
+      Size    f32 (ms)     DS (ms)    overhead    f32 TFLOPS     DS TFLOPS
+  --------------------------------------------------------------------
+        64        0.05        0.06        1.12×         0.010         0.009
+       256        0.05        0.06        1.13×         0.610         0.540
+       512        0.05        0.09        1.85×         5.392         2.914
+     1,024        0.09        0.12        1.27×        23.659        18.645
+     2,048        0.13        0.30        2.35×       132.741        56.560
+
+  [A@B] overhead: min 1.12× | mean 1.54× | max 2.35×
+
+Notes:
+  TFLOPS denominator = 2·N³ (standard matmul). DS runs 4 sub-matmuls
+  internally, so true DS FLOPs ≈ 4× the standard count.
+  Overhead > 1 in the (A*A)@B case reflects the precision/cost tradeoff.
+  Overhead in the A@B case is the worst-case raw decomposition cost.
+
+[1mBenchmark: Float64 vs DS-f32 Performance[0m
+========================================================================
+  Float64 vs DS-f32 — Performance Benchmark
+  Baseline: native f64 (DS_BYPASS=1)  |  DS: plugin active
+  warmup=5, reps=30, median reported
+  mode: GPU (PJRT plugin)
+========================================================================
+
+  fn: A * A + B  (element-wise)
+          Size    f64 (ms)     DS (ms)    speedup    f64 GFLOPS     DS GFLOPS
+  ------------------------------------------------------------------------
+         1,000       0.044       0.045      0.97×         0.069         0.066
+       100,000       0.049       0.049      1.00×         6.181         6.158
+     1,000,000       0.050       0.045      1.13×        59.694        67.217
+
+  [element-wise] speedup: min 0.97× | mean 1.03× | max 1.13×
+
+  fn: jnp.sum(A)  (reduction)
+          Size    f64 (ms)     DS (ms)    speedup    f64 GFLOPS     DS GFLOPS
+  ------------------------------------------------------------------------
+         1,000       0.041       0.048      0.86×         0.024         0.021
+       100,000       0.044       0.055      0.80×         2.283         1.829
+     1,000,000       0.050       0.051      0.99×        19.877        19.625
+
+  [reduction] speedup: min 0.80× | mean 0.88× | max 0.99×
+
+  fn: A @ B  (f64 vs DS 4-GEMM, DS_F32_MATMUL=1 — f32-ACCURATE, not like-for-like)
+      Size    f64 (ms)     DS (ms)    speedup    f64 TFLOPS     DS TFLOPS
+  --------------------------------------------------------------------
+       256        0.05        0.07      0.76×         0.617         0.468
+       512        0.06        0.09      0.67×         4.365         2.938
+     1,024        0.11        0.12      0.94×        19.240        18.047
+     2,048        0.39        0.34      1.14×        44.313        50.700
+
+  [matmul] speedup: min 0.67× | mean 0.88× | max 1.14×
+
+Notes:
+  speedup > 1 means DS-f32 is faster than native f64.
+  Matmul: the DS column is the opt-in 4-GEMM decomposition (DS_F32_MATMUL=1),
+    which is only f32-accurate (see tests/diag_f64_matmul.py); by default the
+    pass keeps f64 matmuls native. Timing only, not an accuracy-matched result.
+  On GPUs without native FP64 tensor cores (e.g. L40S),
+    f64 GEMM runs at ~1/64 f32 throughput. DS uses 4 f32 GEMMs,
+    so expected speedup ≈ 7–16× over native f64.
+  TFLOPS denominator = 2·N³ (standard matmul). DS runs 4 sub-
+    matmuls, so true DS FLOPs ≈ 4× the standard count.
+
+[1mBenchmark: Black-Scholes, Float64 vs DS-f32[0m
+================================================================================================
+  Black-Scholes (PARSEC kernel) — native f64 vs DS-f32 vs native f32
+  warmup=5, reps=30, median reported
+================================================================================================
+
+         Batch    f64 (ms)     DS (ms)    f32 (ms)    f64/DS   f64 relerr    DS relerr   f32 relerr
+  ----------------------------------------------------------------------------------------------
+         1,024       0.054       0.065       0.046     0.83×     2.27e-14     3.22e-11     1.17e-03
+        65,536       0.049       0.064       0.048     0.77×     4.61e-13     1.85e-10     7.81e-03
+     1,048,576       0.092       0.227       0.073     0.40×     1.05e-11     2.34e-10     7.85e-03
+    16,777,216       0.369       2.155       0.221     0.17×     1.24e-11     3.58e-10     9.76e-03
+
+Notes:
+  f64/DS > 1 means DS-f32 is faster than native f64.
+  relerr = max relative error of the returned prices against a NumPy
+    f64 evaluation of the same kernel, over prices above 1e-3.
+  A NaN count in place of an error means that run produced NaNs.
+
+[1mSummary[0m
+  Passed : 7
+  Failed : 0
+  [32m✓[0m  All test suites passed.
+[run_full] OK: tests + benchmarks: run_tests.sh --bench
+
+################################################################################
+# pair accuracy (DS_RETURN_PAIRS=1): test_ds_divide.py
+################################################################################
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:51:42.334260    3769 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:51:42.334883    3770 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:51:42.335060    3771 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 323 -> 359 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 532 -> 885 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 337 -> 373 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 735 -> 1353 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 685 -> 1416 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 531 -> 884 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  DS Divide — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  div: 6.0/3.0 (lo=0 both sides) == 2.0 exactly
+  PASS  div: 1.0/3.0 within DS bound (rel_err=8.327e-16)
+  PASS  div: 7.0/2.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: -5.0/-4.0 within DS bound (rel_err=0.000e+00)
+  PASS  div: 1000000000000000.0/1e-15 within DS bound (rel_err=1.126e-15)
+  PASS  div: 1e-15/1000000000000000.0 within DS bound (rel_err=7.006e-16)
+  PASS  div: 123456.789/0.00012345 within DS bound (rel_err=0.000e+00)
+  PASS  div: 3.141592653589793/2.718281828459045 within DS bound (rel_err=1.921e-16)
+  PASS  div: 1.0000001/0.9999999 within DS bound (rel_err=0.000e+00)
+  PASS  div: divisor with real lo -- within DS bound (rel_err=3.191e-15)
+  PASS  div: divisor's lo channel is actually used (not silently dropped)
+  PASS  div: DS result closer to truth than dropping the lo channel would be
+  PASS  div: 1/0 -> NaN (algorithm's own 0*inf indeterminate form, not a clean IEEE +inf)
+  PASS  div: NaN/2 -> NaN
+
+[Section 2: MLIR Structural]
+
+  PASS  divide: pass exits cleanly
+  PASS  divide: expands to 2 stablehlo.divide ops (got 2)
+  PASS  divide: multiply ops present for two_prod (got 8)
+  PASS  divide: subtract ops present (got 12)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 3.491e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14], f32_err=[2.98023224e-08 0.00000000e+00 0.00000000e+00 8.35802093e-09
+ 3.49055553e-08 1.94485974e-09 2.64546149e-08 2.84217027e-14] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  PASS  pair-accuracy: internal (hi+lo in f64) matches truth closely
+  PASS  composition (a*a)/(b+c): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  div by zero through plugin: NaN (algorithm's own 0*inf indeterminate form)
+  PASS  NaN/2 through plugin: NaN
+
+All DS divide tests passed.
+[run_full] OK: pair accuracy (DS_RETURN_PAIRS=1): test_ds_divide.py
+
+################################################################################
+# pair accuracy (DS_RETURN_PAIRS=1): test_ds_sqrt.py
+################################################################################
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:51:45.606580    3815 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:51:45.606822    3817 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:51:45.606888    3816 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 323 -> 359 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 529 -> 987 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 337 -> 373 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 844 -> 1974 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 707 -> 1783 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 528 -> 986 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  DS Sqrt — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  sqrt: sqrt(4.0) (lo=0) == 2.0 exactly
+  PASS  sqrt: sqrt(1.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(2.0) within DS bound (rel_err=4.710e-16)
+  PASS  sqrt: sqrt(3.0) within DS bound (rel_err=1.282e-15)
+  PASS  sqrt: sqrt(100.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(0.25) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(10000000000.0) within DS bound (rel_err=0.000e+00)
+  PASS  sqrt: sqrt(1e-10) within DS bound (rel_err=1.355e-15)
+  PASS  sqrt: sqrt(3.141592653589793) within DS bound (rel_err=3.758e-16)
+  PASS  sqrt: sqrt(1.0000001) within DS bound (rel_err=1.776e-15)
+  PASS  sqrt: sqrt(123456.789) within DS bound (rel_err=1.618e-16)
+  PASS  sqrt: DS result closer to truth than dropping the lo channel would be
+  PASS  sqrt: sqrt(-4) -> NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt: sqrt(0) -> NaN (algorithm's own 0/0 from the scalar-div step, not a clean zero)
+
+[Section 2: MLIR Structural]
+
+  PASS  sqrt: pass exits cleanly
+  PASS  sqrt: exactly 1 stablehlo.sqrt op survives (got 1)
+  PASS  sqrt: expands to 2 stablehlo.divide ops via emitDsDivByScalar (got 2)
+  PASS  sqrt: multiply ops present (two_prod inside emitDsDivByScalar + the two 0.5x scalings) (got 9)
+
+[Section 3: GPU Numerical]
+
+  PASS  unit accuracy: max relative error 5.960e-08 < bound 2.384e-07 (correctly-rounded f32 level)
+  (note) unit accuracy: ds_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08], f32_err=[0.00000000e+00 1.71142711e-08 0.00000000e+00 0.00000000e+00
+ 3.19378406e-08 3.93436757e-08 1.61272968e-08 5.96046394e-08] -- expected identical for lo=0 inputs (see note above); DS's real advantage over plain f32 is checked separately in 3b (internal pair) and 3c (composition), and in Section 1's cross-check with a real lo != 0 input.
+  PASS  pair-accuracy: internal (hi+lo in f64) matches truth closely
+  PASS  composition sqrt(a*a+b*b): DS result matches f64 truth
+  SKIP  structural passthrough  [run this file again with DS_TEST_PASSTHROUGH=1 to exercise it]
+  PASS  sqrt(-4) through plugin: NaN (ordinary IEEE sqrt behavior)
+  PASS  sqrt(0) through plugin: NaN (algorithm's own 0/0 from the scalar-div step)
+
+All DS sqrt tests passed.
+[run_full] OK: pair accuracy (DS_RETURN_PAIRS=1): test_ds_sqrt.py
+
+################################################################################
+# pair accuracy (DS_RETURN_PAIRS=1): test_ds_exp_log.py
+################################################################################
+Jax plugin configuration error: Plugin module jax_plugins.xla_cuda12 does not exist
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12_disabled.initialize()
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/usr/local/lib/python3.12/dist-packages/jax_plugins/xla_cuda12_disabled/__init__.py", line 150, in _check_cuda_versions
+    assert cuda_versions is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[ds_pjrt] DS matmul kernel registered (target ds_gemm, platform CUDA)
+[ds_pjrt] Proxy initialized
+E1031 10:52:01.337483    3861 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:52:01.337712    3862 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1031 10:52:01.337765    3863 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[ds_pjrt] transformed 324 -> 360 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 536 -> 5443 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 528 -> 6474 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 324 -> 360 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 536 -> 5437 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 528 -> 6474 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 576 -> 5458 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 568 -> 6489 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 867 -> 8771 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 676 -> 11540 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 323 -> 359 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 535 -> 5440 bytes
+[ds_pjrt] Dispatching with pinned memory...
+[ds_pjrt] transformed 527 -> 6471 bytes
+[ds_pjrt] Dispatching with pinned memory...
+============================================================
+  DS Exp / Log — Accuracy Tests
+============================================================
+
+[Section 1: NumPy Reference]
+
+  PASS  exp: exp(0) == 1 exactly
+  PASS  exp: x in [-1.0, 1.0] within DS bound (worst rel_err=1.310e-14)
+  PASS  exp: x in [-20.0, 20.0] within DS bound (worst rel_err=3.337e-14)
+  PASS  exp: x in [-60.0, 80.0] within DS bound (worst rel_err=1.172e-13)
+  PASS  exp: exp(NaN) -> NaN
+  PASS  exp: exp(+Inf) -> +Inf
+  PASS  exp: exp(-Inf) -> 0
+  PASS  exp: exp(89) overflows to +Inf
+  PASS  exp: exp(-104) underflows to 0
+  PASS  log: log(1) == 0 exactly
+  PASS  log: x in [2, 1e6] within DS bound (worst rel_err=4.784e-15)
+  PASS  log: x in [0.5, 2] within DS bound (worst rel_err=1.355e-12)
+  PASS  log: x log-uniform in [1e-30, 1e30] within DS bound (worst rel_err=2.000e-13)
+  PASS  log: x subnormal within DS bound (worst rel_err=4.894e-15)
+  PASS  log: log(NaN) -> NaN
+  PASS  log: log(+Inf) -> +Inf
+  PASS  log: log(-1) -> NaN
+  PASS  log: log(0) -> -Inf
+  PASS  log(exp(x)) == x to DS accuracy (worst abs err=1.137e-13)
+
+[Section 2: MLIR Structural]
+
+  PASS  exp (vector): pass exits cleanly
+  PASS  exp (vector): no native stablehlo.exponential survives (got 0)
+  PASS  exp (vector): 2 table gathers, hi and lo (got 2)
+  PASS  log (vector): pass exits cleanly
+  PASS  log (vector): no native stablehlo.log survives (got 0)
+  PASS  log (vector): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (scalar): pass exits cleanly
+  PASS  exp (scalar): no native stablehlo.exponential survives (got 0)
+  PASS  exp (scalar): 2 table gathers, hi and lo (got 2)
+  PASS  log (scalar): pass exits cleanly
+  PASS  log (scalar): no native stablehlo.log survives (got 0)
+  PASS  log (scalar): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+  PASS  exp (matrix): pass exits cleanly
+  PASS  exp (matrix): no native stablehlo.exponential survives (got 0)
+  PASS  exp (matrix): 2 table gathers, hi and lo (got 2)
+  PASS  log (matrix): pass exits cleanly
+  PASS  log (matrix): no native stablehlo.log survives (got 0)
+  PASS  log (matrix): 3 table gathers, reciprocal and -log(w) hi/lo (got 3)
+
+[Section 3: GPU Numerical]
+
+  PASS  exp unit accuracy: max rel err 5.879e-08 < 2.384e-07
+  PASS  log unit accuracy: max rel err 5.858e-08 < 2.384e-07
+  PASS  exp: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  log: plugin result equals the NumPy reference (bitwise, 256 inputs)
+  PASS  exp pair accuracy: max rel err 1.168e-14 < 4.547e-13
+  PASS  log pair accuracy: max rel err 5.179e-15 < 1.455e-11
+  PASS  composition exp(a)*exp(-a) - 1: max |err| 1.421e-14 < 1e-10 (f32: ~1e-7)
+  PASS  composition log(exp(a)) - a: max |err| 2.842e-14 < 1e-10 (f32: ~1e-6)
+  PASS  exp specials: NaN, +Inf, 0, +Inf (overflow), 0 (underflow), 1
+  PASS  log specials: NaN, +Inf, NaN, NaN (negative), -Inf (zero), 0
+
+All DS exp/log tests passed.
+[run_full] OK: pair accuracy (DS_RETURN_PAIRS=1): test_ds_exp_log.py
+
+################################################################################
+# per-op f64 accuracy: diag_f64_ops.py
+################################################################################
+
+Max relative error vs NumPy f64 (f64 inputs, n=4096)
+
+  case                            DS default  DS no-algsimp    native f64
+  ------------------------------------------------------------------------
+  identity  x + 0.0                 1.77e-15       1.77e-15      0.00e+00
+  add       x + y                   5.61e-15       5.61e-15      0.00e+00
+  sub       x - y                   2.99e-11       2.99e-11      0.00e+00
+  mul       x * y                   9.09e-15       9.09e-15      0.00e+00
+  mul const x * 0.2316419           7.46e-15       7.46e-15      0.00e+00
+  add const 1.0 + x                 3.88e-15       3.88e-15      0.00e+00
+  sub const 1.0 - x                 4.98e-12       4.98e-12      0.00e+00
+  mul chain -0.5 * x * x            8.80e-15       8.80e-15      0.00e+00
+  div       x / y                   2.55e-14       2.55e-14      0.00e+00
+  div const 1.0 / x                 1.99e-14       1.99e-14      0.00e+00
+  sqrt      sqrt(x)                 8.77e-15       8.77e-15      0.00e+00
+  exp       exp(x)                  1.30e-14       1.30e-14      2.19e-16
+  exp       exp(-x)                 1.54e-14       1.54e-14      2.21e-16
+  log       log(x)                  4.98e-12       4.98e-12      2.05e-16
+  log       log(x / y)              5.13e-11       5.13e-11      2.16e-16
+  select    where(x<y,-x,x)         1.77e-15       1.77e-15      0.00e+00
+  sum       sum(x)                  5.08e-16       5.08e-16      0.00e+00
+  sum       sum(full 0.1)           1.71e-15       1.71e-15      3.41e-16
+  BS d1                             4.99e-10       4.99e-10      3.15e-15
+  BS cndf(x - 1.5)                  5.52e-14       5.52e-14      6.72e-16
+  BS cndf(d1)                      4.61e+283      4.61e+283      1.74e-14
+  BS strike*exp(-r*t)               9.63e-15       9.63e-15      2.20e-16
+
+  DS should be ~1e-12 or better. ~1e-7 = a step ran at f32 precision.
+  Accurate only under no-algsimp = an XLA rewrite is breaking the sequence.
+[run_full] OK: per-op f64 accuracy: diag_f64_ops.py
+
+################################################################################
+# matmul accuracy and cost: diag_f64_matmul.py
+################################################################################
+
+A @ B, random normal n x n  (ms = median wall time; relerr = ||C - T||_F / ||T||_F vs NumPy f64)
+
+       n  |         f64 ms    relerr  |          DS ms    relerr  |   DS native ms    relerr  |   DS 4-GEMM ms    relerr  |   4-GEMM hi ms    relerr  |         f32 ms    relerr  | f32 highest ms    relerr
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+     256  |          0.054   5.6e-16  |          0.166   1.9e-14  |          0.055   5.6e-16  |          0.072   2.9e-04  |          0.088   1.5e-07  |          0.062   2.9e-04  |          0.056   1.5e-07
+    1024  |          0.130   1.1e-15  |          0.691   3.8e-14  |          0.125   1.1e-15  |          0.121   2.9e-04  |          0.292   5.7e-07  |          0.085   2.9e-04  |          0.128   5.7e-07
+    2048  |          0.373   1.6e-15  |          4.579   5.4e-14  |          0.421   1.6e-15  |          0.343   2.9e-04  |          1.539   8.1e-07  |          0.136   2.9e-04  |          0.417   8.1e-07
+
+  f64/DS time ratio (> 1 means DS is faster):
+    n=256   DS: 0.33x   DS native: 0.99x   DS 4-GEMM: 0.76x   4-GEMM hi: 0.62x
+    n=1024  DS: 0.19x   DS native: 1.04x   DS 4-GEMM: 1.07x   4-GEMM hi: 0.44x
+    n=2048  DS: 0.08x   DS native: 0.89x   DS 4-GEMM: 1.09x   4-GEMM hi: 0.24x
+
+  Native f64 should be ~1e-16 and native f32 ~1e-7.
+  DS should match f64. 4-GEMM near 1e-7 = f32-accurate (opt-in mode, DS_F32_MATMUL=1).
+[run_full] OK: matmul accuracy and cost: diag_f64_matmul.py
+
+################################################################################
+# Summary — NVIDIA H100 80GB HBM3
+################################################################################
+All steps OK.

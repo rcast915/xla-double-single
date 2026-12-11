@@ -1,0 +1,21 @@
+timestamp, gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+2026/11/28 20:12:07.604, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2162120, [No data], 528
+2026/11/28 20:12:12.605, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2162602, /usr/bin/python3, 528
+2026/11/28 20:12:22.633, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2162861, /usr/bin/python3, 528
+2026/11/28 20:12:27.634, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2163018, /usr/bin/python3, 528
+2026/11/28 20:12:32.635, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2163225, /usr/bin/python3, 528
+2026/11/28 20:12:37.636, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2163810, /usr/bin/python3, 14
+2026/11/28 20:12:42.637, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2165554, /usr/bin/python3, 61408
+2026/11/28 20:12:52.639, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2165799, /usr/bin/python3, 528
+2026/11/28 20:12:57.641, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2165894, /usr/bin/python3, 528
+2026/11/28 20:13:07.699, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2166002, /usr/bin/python3, 528
+2026/11/28 20:13:12.700, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2166586, /usr/bin/python3, 528
+2026/11/28 20:13:17.701, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2168430, /usr/bin/python3, 528
+2026/11/28 20:13:22.702, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2168510, /usr/bin/python3, 528
+2026/11/28 20:13:32.703, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2168654, /usr/bin/python3, 528
+2026/11/28 20:13:37.705, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2168755, /usr/bin/python3, 528
+2026/11/28 20:13:42.706, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2169189, /usr/bin/python3, 528
+2026/11/28 20:13:47.707, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2169189, [No data], 528
+2026/11/28 20:13:52.708, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2171115, /usr/bin/python3, 528
+2026/11/28 20:13:57.709, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2171341, /usr/bin/python3, 528
+2026/11/28 20:14:02.710, GPU-ff48d1df-8bba-355f-d179-f4bb6fa5c735, 2171427, /usr/bin/python3, 528

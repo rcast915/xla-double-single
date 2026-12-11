@@ -1,0 +1,49 @@
+gpu,n,matrix,iterate,native_ms,emu_default_ms,emu_eager_ms,ds_gemm_ms,source
+H100,2116,normal (dense random baseline),,0.427,0.444,0.798,5.263,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,2116,P_0,0,0.413,0.441,1.005,5.277,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,2116,P_1,1,0.409,0.437,1.015,5.275,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,2116,P_3,3,0.426,0.451,1.010,5.278,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,2116,P_6,6,0.433,0.459,0.924,5.283,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,2116,P_12,12,0.439,0.460,0.920,5.283,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,2116,P_24,24,0.434,0.450,0.922,5.278,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,2116,P2_24 (P_24 squared),24,0.435,0.458,0.923,5.275,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,4096,normal (dense random baseline),,2.354,2.447,2.903,35.522,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,4096,P_0,0,2.262,2.266,5.175,35.519,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,4096,P_1,1,2.253,2.266,5.176,35.476,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,4096,P_3,3,2.275,2.255,5.189,35.523,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,4096,P_6,6,2.369,2.366,3.914,35.495,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,4096,P_12,12,2.381,2.363,3.741,35.511,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,4096,P_24,24,2.375,2.369,3.742,35.489,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+H100,4096,P2_24 (P_24 squared),24,2.448,2.375,3.728,35.434,results/h100/probe_emu_NVIDIA-H100-80GB-HBM3_67297.txt
+Blackwell,2116,normal (dense random baseline),,11.042,1.827,1.822,3.423,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,2116,P_0,0,11.027,13.187,13.177,3.395,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,2116,P_1,1,11.024,13.166,13.160,3.394,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,2116,P_3,3,11.043,13.205,13.191,3.336,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,2116,P_6,6,11.053,2.028,2.021,3.324,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,2116,P_12,12,11.054,2.019,2.022,3.319,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,2116,P_24,24,11.047,2.022,2.024,3.324,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,2116,P2_24 (P_24 squared),24,11.048,2.028,2.023,3.326,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,4096,normal (dense random baseline),,78.221,7.191,7.213,20.427,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,4096,P_0,0,78.076,89.422,88.917,19.830,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,4096,P_1,1,78.114,89.420,88.888,19.824,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,4096,P_3,3,78.183,88.950,88.949,19.820,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,4096,P_6,6,78.257,8.975,8.976,20.440,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,4096,P_12,12,78.205,8.552,8.625,20.469,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,4096,P_24,24,78.231,8.576,8.635,20.466,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+Blackwell,4096,P2_24 (P_24 squared),24,78.204,8.587,8.554,20.370,results/blackwell_g7e/probe_emu_NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition_ip-172-31-32-186-1126-2315.txt
+L40S,2116,normal (dense random baseline),,17.633,14.313,14.315,5.280,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,2116,P_0,0,17.620,31.304,31.281,5.192,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,2116,P_1,1,17.624,31.298,31.449,5.151,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,2116,P_3,3,17.644,31.291,31.352,5.150,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,2116,P_6,6,17.625,14.694,14.744,5.236,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,2116,P_12,12,17.626,14.674,14.670,5.252,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,2116,P_24,24,17.643,14.670,14.727,5.211,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,2116,P2_24 (P_24 squared),24,17.632,14.718,14.763,5.205,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,4096,normal (dense random baseline),,119.841,45.023,45.868,35.557,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,4096,P_0,0,119.826,170.455,170.477,31.039,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,4096,P_1,1,119.827,170.442,170.413,31.046,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,4096,P_3,3,119.838,170.641,170.587,31.055,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,4096,P_6,6,119.840,48.507,48.435,35.800,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,4096,P_12,12,119.844,47.875,47.913,35.960,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,4096,P_24,24,119.832,47.876,47.887,36.141,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt
+L40S,4096,P2_24 (P_24 squared),24,119.827,47.880,47.664,36.049,results/l40s/probe_emu_NVIDIA-L40S_ip-172-31-20-132-1129-1943.txt

@@ -4,8 +4,9 @@ Copyright (c) 2026 Ray Castaneda
 Copyright (c) 2026 University of Texas at El Paso, College of Engineering,
 Department of Computer Science (contributor Christoph Lauter):
 double-single-libm (ported_library/double-single-libm/, stablehlo_pass/libmds/,
-and the exp/log algorithms in the pass) and double-single-lib (the divide,
-sqrt, negate, abs and compare algorithms in the pass)
+and the exp/log algorithms in the pass) and double-single-lib
+(ported_library/double-single-lib/, and the divide, sqrt, negate, abs and
+compare algorithms in the pass)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

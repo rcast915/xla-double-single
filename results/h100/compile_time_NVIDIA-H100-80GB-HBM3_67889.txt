@@ -1,0 +1,123 @@
+GPU      : NVIDIA H100 80GB HBM3
+Date     : 2026-11-29T14:18:31-07:00
+Host     : hopper001.utep.edu
+Commit   : pasc27-freeze2-9-g7e70205ec7b5-dirty
+WARNING  : uncommitted changes in: handoff.md 
+Driver   : 595.71.05
+CUDA     : 13.0 (toolkit in container)
+Python   : 3.12.3
+JAX      : jax 0.12.1, jaxlib 0.12.1
+NumPy    : 2.5.5
+cuBLAS   : 13.10.1.6 (pip wheel used by JAX)
+cuDNN    : 9.28.1.4
+Image    : docker://rcast915/ds-experiment@sha256:c15f74db18d915b4a1f0506269ecfa6bd1ce7c209d7c0fc20f0e9aad158ac7b1, pulled 2026-11-29, sif sha256 3e8df768763b5bb6...
+
+CPU: Intel(R) Xeon(R) Platinum 8480C, 8 cores available
+[ds_setup] Step 1: disable JAX CUDA auto-registration
+  xla_cuda13 already disabled
+  jax_cuda13_plugin already disabled
+[ds_setup] Step 1b: JAX-side lowering companion (jax_plugins.ds_lowering: fmuladd as mul+add)
+  linked /usr/local/lib/python3.12/dist-packages/jax_plugins/ds_lowering -> pjrt_plugin/jax_plugin_ds
+[ds_setup] Step 2: build PJRT plugin
+ninja: Entering directory `pjrt_plugin/build'
+ninja: no work to do.
+[ds_setup] Step 2b: build DS matmul kernel library (cpp/ds_gemm)
+ninja: Entering directory `cpp/ds_gemm/build/ffi'
+ninja: no work to do.
+  OK: cpp/ds_gemm/build/ffi/libds_gemm_ffi.so
+[ds_setup] Step 2c: build emulated DGEMM library (cpp/emu_gemm, cuBLAS FP64 emulation)
+ninja: Entering directory `cpp/emu_gemm/build'
+ninja: no work to do.
+  OK: cpp/emu_gemm/build/libemu_dgemm_ffi.so
+[ds_setup] Step 3: verify
+  OK: [2. 4. 6. 8.]
+
+Ready. Activate DS with:
+  PJRT_NAMES_AND_LIBRARY_PATHS="cuda:/src/ds_experiment/pjrt_plugin/build/libds_pjrt_plugin.so"
+Compile time, fresh process per compile, 3 processes per configuration; seconds, median (min-max).
+JAX persistent cache off, CUDA_CACHE_DISABLE=1. Black-Scholes n = 16777216, purification n = 4096 (25 iterations unrolled).
+
+  configuration                                  init                  lower                compile           process wall
+  Black-Scholes native            0.804 (0.781-0.811)    0.027 (0.026-0.027)    0.187 (0.186-0.187)    1.667 (1.662-1.679)
+  Black-Scholes DS                0.701 (0.696-0.720)    0.027 (0.027-0.027)    2.582 (2.557-2.729)    4.029 (4.018-4.154)
+  purification native             0.758 (0.703-0.950)    0.067 (0.066-0.083)    1.061 (0.971-1.086)    2.511 (2.489-2.838)
+  purification DS                 0.777 (0.776-0.810)    0.066 (0.066-0.067)    4.474 (4.459-4.493)    6.053 (6.045-6.060)
+  purification DS auto            0.855 (0.749-0.873)    0.066 (0.066-0.067)    4.901 (4.828-4.923)    6.518 (6.468-6.562)
+
+  DS compile minus native compile (medians):
+    Black-Scholes DS             +2.395 s  (13.82x native)
+    purification DS              +3.413 s  (4.22x native)
+    purification DS auto         +3.840 s  (4.62x native)
+
+The pass alone (plugin's mlir-ds-opt command on the plugin's captured input, run by itself; fresh process each run):
+  Black-Scholes DS                0.025 (0.025-0.031) s   3773 -> 38464 bytes (plugin logged (3773, 38464)); output byte-identical to the plugin's
+  purification DS                 0.118 (0.118-0.119) s   13016 -> 165867 bytes (plugin logged (13016, 165867)); output byte-identical to the plugin's
+  purification DS auto            0.097 (0.093-0.099) s   13016 -> 170019 bytes (plugin logged (13016, 170019)); output byte-identical to the plugin's
+
+  --mlir-timing, Black-Scholes DS:
+    ===-------------------------------------------------------------------------===
+                             ... Execution time report ...
+    ===-------------------------------------------------------------------------===
+      Total Execution Time: 0.0162 seconds
+      ----User Time----  ----Wall Time----  ----Name----
+        0.0004 (  2.6%)    0.0004 (  2.7%)  Parser
+        0.0002 (  1.5%)    0.0002 (  1.5%)  VhloToVersionPass
+        0.0006 (  3.7%)    0.0006 (  3.8%)  VhloLegalizeToStablehloPass
+        0.0002 (  0.9%)    0.0001 (  0.8%)  'func.func' Pipeline
+        0.0001 (  0.9%)    0.0001 (  0.7%)    StablehloLegalizeCompositeToCallPass
+        0.0009 (  5.5%)    0.0009 (  5.6%)  InlinerPass
+        0.0000 (  0.1%)    0.0000 (  0.1%)    (A) CallGraph
+        0.0005 (  2.8%)    0.0005 (  2.8%)  'func.func' Pipeline
+        0.0005 (  2.8%)    0.0005 (  2.8%)    CanonicalizerPass
+        0.0048 ( 29.3%)    0.0048 ( 29.5%)  'func.func' Pipeline
+        0.0048 ( 29.2%)    0.0048 ( 29.5%)    {anonymous}::DsTransformPass
+        0.0068 ( 41.7%)    0.0068 ( 42.1%)  StablehloLegalizeToVhloPass
+        0.0008 (  5.1%)    0.0008 (  5.1%)  Output
+        0.0008 (  5.2%)    0.0008 (  5.2%)  Rest
+        0.0164 (100.0%)    0.0162 (100.0%)  Total
+
+  --mlir-timing, purification DS:
+    ===-------------------------------------------------------------------------===
+                             ... Execution time report ...
+    ===-------------------------------------------------------------------------===
+      Total Execution Time: 0.0996 seconds
+      ----User Time----  ----Wall Time----  ----Name----
+        0.0011 (  1.1%)    0.0011 (  1.1%)  Parser
+        0.0025 (  2.5%)    0.0025 (  2.5%)  VhloToVersionPass
+        0.0035 (  3.5%)    0.0035 (  3.6%)  VhloLegalizeToStablehloPass
+        0.0015 (  1.5%)    0.0014 (  1.4%)  'func.func' Pipeline
+        0.0015 (  1.5%)    0.0014 (  1.4%)    StablehloLegalizeCompositeToCallPass
+        0.0071 (  7.0%)    0.0071 (  7.1%)  InlinerPass
+        0.0001 (  0.1%)    0.0001 (  0.1%)    (A) CallGraph
+        0.0038 (  3.8%)    0.0038 (  3.9%)  'func.func' Pipeline
+        0.0038 (  3.8%)    0.0038 (  3.9%)    CanonicalizerPass
+        0.0366 ( 36.2%)    0.0366 ( 36.8%)  'func.func' Pipeline
+        0.0366 ( 36.2%)    0.0366 ( 36.8%)    {anonymous}::DsTransformPass
+        0.0393 ( 38.9%)    0.0393 ( 39.5%)  StablehloLegalizeToVhloPass
+        0.0046 (  4.5%)    0.0046 (  4.6%)  Output
+       -0.0011 ( -1.1%)   -0.0011 ( -1.1%)  Rest
+        0.1011 (100.0%)    0.0996 (100.0%)  Total
+
+  --mlir-timing, purification DS auto:
+    ===-------------------------------------------------------------------------===
+                             ... Execution time report ...
+    ===-------------------------------------------------------------------------===
+      Total Execution Time: 0.0861 seconds
+      ----User Time----  ----Wall Time----  ----Name----
+        0.0008 (  1.0%)    0.0008 (  1.0%)  Parser
+        0.0019 (  2.2%)    0.0019 (  2.2%)  VhloToVersionPass
+        0.0026 (  3.0%)    0.0026 (  3.0%)  VhloLegalizeToStablehloPass
+        0.0011 (  1.2%)    0.0010 (  1.2%)  'func.func' Pipeline
+        0.0011 (  1.2%)    0.0010 (  1.2%)    StablehloLegalizeCompositeToCallPass
+        0.0054 (  6.2%)    0.0054 (  6.2%)  InlinerPass
+        0.0000 (  0.0%)    0.0000 (  0.1%)    (A) CallGraph
+        0.0029 (  3.4%)    0.0029 (  3.4%)  'func.func' Pipeline
+        0.0029 (  3.4%)    0.0029 (  3.4%)    CanonicalizerPass
+        0.0282 ( 32.3%)    0.0282 ( 32.7%)  'func.func' Pipeline
+        0.0282 ( 32.3%)    0.0282 ( 32.7%)    {anonymous}::DsTransformPass
+        0.0381 ( 43.7%)    0.0381 ( 44.3%)  StablehloLegalizeToVhloPass
+        0.0049 (  5.6%)    0.0049 (  5.6%)  Output
+       -0.0003 ( -0.4%)   -0.0003 ( -0.4%)  Rest
+        0.0872 (100.0%)    0.0861 (100.0%)  Total
+
+[compile_time] OK

@@ -1,0 +1,77 @@
+Job started: Sun Nov 29 22:19:30 UTC 2026 on ip-172-31-20-132
+[gpu_monitor] logging GPU to /home/ubuntu/ds-experiment/results/NVIDIA-L40S_ip-172-31-20-132-1129-2219_gpulog.csv (fields: timestamp,index,clocks.sm,clocks.mem,clocks.max.sm,power.draw,power.limit,temperature.gpu,utilization.gpu,memory.used,clocks_event_reasons.active,pstate)
+Starting full DS run...
+WARNING: nv files may not be bound with --writable
+WARNING: Skipping mount /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json [files]: /usr/share/egl/egl_external_platform.d/15_nvidia_gbm.json doesn't exist in container
+WARNING: Skipping mount /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json [files]: /usr/share/egl/egl_external_platform.d/10_nvidia_wayland.json doesn't exist in container
+WARNING: Skipping mount /usr/share/nvidia/nvoptix.bin [files]: /usr/share/nvidia/nvoptix.bin doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-smi [files]: /usr/bin/nvidia-smi doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-debugdump [files]: /usr/bin/nvidia-debugdump doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-persistenced [files]: /usr/bin/nvidia-persistenced doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-cuda-mps-control [files]: /usr/bin/nvidia-cuda-mps-control doesn't exist in container
+WARNING: Skipping mount /usr/bin/nvidia-cuda-mps-server [files]: /usr/bin/nvidia-cuda-mps-server doesn't exist in container
+WARNING: Skipping mount /var/run/nvidia-persistenced/socket [files]: /var/run/nvidia-persistenced/socket doesn't exist in container
+WARNING: Skipping mount /usr/share/glvnd/egl_vendor.d/10_nvidia.json [files]: /usr/share/glvnd/egl_vendor.d/10_nvidia.json doesn't exist in container
+frozen   : YES, tag pasc27-freeze2 (5e1a866), clean tree
+sections : emu
+GPU      : NVIDIA L40S
+Date     : 2026-11-29T22:19:31+00:00
+Host     : ip-172-31-20-132
+Commit   : pasc27-freeze2
+Driver   : 595.91.07
+CUDA     : 13.0 (toolkit in container)
+Python   : 3.12.3
+JAX      : jax 0.12.1, jaxlib 0.12.1
+NumPy    : 2.5.5
+cuBLAS   : 13.10.1.6 (pip wheel used by JAX)
+cuDNN    : 9.28.1.4
+Image    : docker://rcast915/ds-experiment@sha256:c15f74db18d915b4a1f0506269ecfa6bd1ce7c209d7c0fc20f0e9aad158ac7b1, pulled 2026-11-26, sif sha256 eaf4c30e9c8c84de...
+
+
+######## [22:19:34 UTC] setup: ds_setup.sh
+[frozen] OK: setup: ds_setup.sh
+
+######## [22:19:43 UTC] build: mlir-ds-opt
+[frozen] OK: build: mlir-ds-opt
+
+######## [22:19:43 UTC] matmul backend sweep (bench_matmul_backends.py)
+f64 A @ B through JAX; median of 20 calls after 5 warm-up; err = relative Frobenius vs NumPy f64; mem = device memory in use after one call minus before
+       n                      native                  xla-cublas                          ds                         emu                   emu-eager                      cublas   best
+                    ms     err   mem            ms     err   mem            ms     err   mem            ms     err   mem            ms     err   mem            ms     err   mem
+   12288  3212.015 ms 3.8e-15     12MB  3659.318 ms 3.8e-15     12MB  1036.350 ms 1.3e-13      0MB   399.348 ms 5.9e-16     12MB   399.722 ms 5.9e-16     12MB  3666.733 ms 3.8e-15     12MB   emu   xla-cublas/native 0.88x  ds/native 3.10x  emu/native 8.04x  emu-eager/native 8.04x  cublas/native 0.88x
+   16384  7610.866 ms 4.3e-15     12MB  8668.910 ms 4.3e-15     12MB  2536.499 ms 1.5e-13      0MB   730.861 ms 6.0e-16     12MB   726.390 ms 6.0e-16     12MB  8682.171 ms 4.3e-15     12MB   emu-eager   xla-cublas/native 0.88x  ds/native 3.00x  emu/native 10.41x  emu-eager/native 10.48x  cublas/native 0.88x
+[frozen] OK: matmul backend sweep (bench_matmul_backends.py)
+
+[frozen] all passed (emu)
+GPU monitor summary: /home/ubuntu/ds-experiment/results/NVIDIA-L40S_ip-172-31-20-132-1129-2219_gpulog.csv
+  samples      1396 total, 1241 under load (utilization > 50%), 2026/11/29 22:19:41.957 .. 2026/11/29 22:42:48.808
+  SM clock     min   1425.0  median   2040.0  max   2040.0 MHz (max 2520)
+  power        min     65.8  median     98.1  max    358.3 W (limit 350.00)
+  temperature  min     28.0  median     39.0  max     60.0 C
+  throttle / clock-event reasons under load (bitmask: count):
+    0x0000000000000004: 24
+    0x0000000000000000: 1217
+    (NVML bits: 0x1 idle, 0x2 app clocks, 0x4 SW power cap, 0x8 HW slowdown,
+     0x10 sync boost, 0x20 SW thermal, 0x40 HW thermal, 0x80 HW power brake)
+  compute processes seen on the GPU (pid name: samples):
+    3004 /usr/bin/python3: 30
+    1892 python3: 1
+    2387 /usr/bin/python3: 1
+    3548 /usr/bin/python3: 2
+    1979 /usr/bin/python3: 21
+    3346 /usr/bin/python3: 1
+    2864 /usr/bin/python3: 43
+    2723 /usr/bin/python3: 1
+    2113 /usr/bin/python3: 16
+    3480 /usr/bin/python3: 9
+    2186 /usr/bin/python3: 13
+    3211 /usr/bin/python3: 1
+    2655 /usr/bin/python3: 4
+    2047 /usr/bin/python3: 18
+    3073 /usr/bin/python3: 3
+    2935 /usr/bin/python3: 37
+    2789 /usr/bin/python3: 49
+    2589 /usr/bin/python3: 1
+    2521 [No data]: 1
+    2253 /usr/bin/python3: 1
+Job finished: Sun Nov 29 22:42:50 UTC 2026 (exit 0)
