@@ -8,8 +8,7 @@
 #
 #    Contributor: Christoph Lauter
 #
-#    Released under the MIT License; see LICENSE at the root of this
-#    repository.
+#    All rights reserved.
 #
 
 

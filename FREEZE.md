@@ -1,6 +1,6 @@
 # PASC27 frozen build
 
-Tag **`pasc27-freeze2`** (commit `5e1a866` of the development repository). The code in this artifact is that commit's code, byte for byte apart from the license line in the headers of `stablehlo_pass/libmds/exp_table.h` and `log_table.h` (comment only); see README.md for what was added or left out. Every number in the paper comes from
+Tag **`pasc27-freeze2`** (commit `5e1a866` of the development repository). The code in this artifact is that commit's code, byte for byte; see README.md for what was added or left out. Every number in the paper comes from
 this tag. A later code change gets a new tag, and the runs it affects are redone.
 
 `pasc27-freeze` (commit `d3453d3`) is superseded. Its H100 control run (job

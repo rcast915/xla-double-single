@@ -9,8 +9,7 @@ a PJRT proxy plugin, so the user's program does not change.
 
 Every number in the paper comes from the frozen build described in
 [FREEZE.md](FREEZE.md) (tag `pasc27-freeze2`, development commit `5e1a866`).
-The code here is that commit's code, byte for byte apart from the license
-line in two table headers; see
+The code here is that commit's code, byte for byte; see
 [What this artifact contains](#what-this-artifact-contains).
 
 ## Quick start: the pass on your own program
@@ -206,11 +205,11 @@ costs speed, not accuracy. `DS_STRICT=1` turns fallbacks into errors.
 | `submit_apptainer.sh` | runs a job script in the container on any Slurm cluster with Apptainer |
 | `submit_blackwell.sh` | the same, directly on a GPU server without Slurm (used on the Blackwell and L40S hosts) |
 | `tests/` | tests, benchmarks and diagnostics; `tests/run_*.sh` are the job scripts |
-| `ported_library/double-single-libm/` | Dr. Christoph Lauter's double-single exp/log library (UTEP, MIT License); the pass's exp and log are ported from it |
-| `ported_library/double-single-lib/` | Dr. Christoph Lauter's double-single arithmetic library (UTEP, MIT License); the pass's divide, sqrt, negate, abs and compare are ported from it |
+| `ported_library/double-single-libm/` | Dr. Christoph Lauter's double-single exp/log library (UTEP, all rights reserved); the pass's exp and log are ported from it |
+| `ported_library/double-single-lib/` | Dr. Christoph Lauter's double-single arithmetic library (UTEP, all rights reserved); the pass's divide, sqrt, negate, abs and compare are ported from it |
 | `experiments/` | `no_composite.patch`: the one-line change used for the no-composite experiment (not part of the frozen build) |
 | `results/` | the measured results the paper quotes, one folder per system |
-| `LICENSE` | MIT License for the repository |
+| `LICENSE` | copyright notice for the repository |
 
 ## What this artifact contains
 
@@ -240,12 +239,10 @@ by the artifact; they are included as the reference for those ports.
   `test.cpp` does not build with GCC 11 (ambiguous `isinf`/`isnan`
   overloads), unchanged from the original.
 
-**Changed.** The copyright headers of the double-single-libm files
-(including the two tables in `stablehlo_pass/libmds/`) now state the MIT
-License in place of "All rights reserved", with UTEP's and Dr. Lauter's
-agreement; this is a comment-only change, so the compiled pass is unchanged.
-The double-single-lib files had no header and received the same one. Comment
-lines with site-specific account names became placeholders;
+**Changed.** The double-single-lib files had no copyright header and
+received the one double-single-libm carries (UTEP, contributor Christoph
+Lauter, all rights reserved). Comment lines with site-specific account
+names became placeholders;
 `build_docker.sh` changes to the submit directory instead of a hard-coded
 path; `FREEZE.md` records the final gate status of each system.
 
@@ -265,17 +262,18 @@ runs in `results/h100/development/` that the paper cites.
 - The pass is pinned to StableHLO 1.16.3. An op newer than that, e.g.
   `lax.fma`, fails in JAX's serializer before the plugin runs.
 
-## Third-party code and licensing
+## Copyright and third-party code
 
-- The repository is released under the MIT License ([LICENSE](LICENSE)).
-- `ported_library/double-single-libm/` is double-single-libm (Copyright 2026
-  University of Texas at El Paso; contributor Christoph Lauter), released
-  under the MIT License with the agreement of UTEP and Dr. Lauter.
-  `stablehlo_pass/libmds/` (exp/log tables) and the exp/log algorithms in the
-  pass are ported from it.
-- `ported_library/double-single-lib/` is double-single-lib (Copyright 2026
-  University of Texas at El Paso; contributor Christoph Lauter), released
-  under the MIT License with the same agreement. The DS divide, sqrt,
-  negate, abs and compare in the pass are ported from it.
+- Copyright 2026 University of Texas at El Paso, College of Engineering,
+  Department of Computer Science; contributor Ray Castaneda. All rights
+  reserved. See [LICENSE](LICENSE) for what it covers.
+- `ported_library/double-single-libm/` (double-single-libm) and
+  `ported_library/double-single-lib/` (double-single-lib): Copyright 2026
+  University of Texas at El Paso, College of Engineering, Department of
+  Computer Science; contributor Christoph Lauter. All rights reserved. They
+  are included with the agreement of UTEP and Dr. Lauter. The exp/log tables
+  in `stablehlo_pass/libmds/` and the exp/log algorithms in the pass are
+  ported from double-single-libm; the DS divide, sqrt, negate, abs and
+  compare from double-single-lib.
 - `pjrt_plugin/third_party/xla/` holds a PJRT C API header from OpenXLA
   (Apache License 2.0).
